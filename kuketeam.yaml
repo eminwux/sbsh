@@ -14,9 +14,30 @@ spec:
       url: github.com/eminwux/kukeon
       branch: main
   roles:
-    - { name: dev, source: agents, path: dev, needs: { image: [go] } }
-    - { name: pm, source: agents, path: pm }
-    - { name: rev, source: agents, path: rev }
+    # Every team apply creates the declared cells that do not exist yet, from
+    # the role's claude Config, and leaves existing ones as they are.
+    - name: dev
+      source: agents
+      path: dev
+      needs: { image: [go] }
+      cells:
+        - { name: sbsh-dev-0, harness: claude }
+        - { name: sbsh-dev-1, harness: claude }
+        - { name: sbsh-dev-2, harness: claude }
+    - name: pm
+      source: agents
+      path: pm
+      cells:
+        - { name: sbsh-pm-0, harness: claude }
+        - { name: sbsh-pm-1, harness: claude }
+        - { name: sbsh-pm-2, harness: claude }
+    - name: rev
+      source: agents
+      path: rev
+      cells:
+        - { name: sbsh-rev-0, harness: claude }
+        - { name: sbsh-rev-1, harness: claude }
+        - { name: sbsh-rev-2, harness: claude }
     - name: pipeline
       source: agents
       path: pipeline
