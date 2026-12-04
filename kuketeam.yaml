@@ -10,9 +10,6 @@ spec:
       url: git@github.com:eminwux/agents
       branch: main
       clonePath: /home/user/agents
-    - name: kukeon
-      url: github.com/eminwux/kukeon
-      branch: main
   roles:
     # Every team apply creates the declared cells that do not exist yet, from
     # the role's claude Config, and leaves existing ones as they are.
@@ -43,9 +40,4 @@ spec:
       path: pipeline
       harness: script
       tasks: [{ name: tick, suspend: true }]
-  # Harness definitions, contexts and image catalogs live in the kukeon
-  # repository (team/harnesses/).
-  harnesses:
-    - { name: claude, source: kukeon, path: team/harnesses/claude }
-    - { name: codex, source: kukeon, path: team/harnesses/codex }
-    - { name: script, source: kukeon, path: team/harnesses/script }
+  harnesses: [claude, codex, script]
