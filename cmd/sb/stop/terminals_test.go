@@ -308,8 +308,14 @@ func Test_StopOneTerminal_Force_ReapsChildPgroupOnSIGHUPTrap(t *testing.T) {
 	child.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	childDone := startBackgroundProc(t, child)
 
-	// Controller stand-in: a plain sleep we can SIGKILL by PID.
+	// Controller stand-in: a plain sleep we can SIGKILL by PID. Setpgid
+	// makes it lead its own process group, so startBackgroundProc's
+	// pgroup-kill cleanup also reaps the sleep that sh forks, which
+	// stopOneTerminal's SIGKILL on the controller PID leaves behind (#480).
+	// The Setsid child above is unchanged: its pgroup must still be reaped
+	// by stopOneTerminal itself (asserted below), not by the cleanup.
 	parent := exec.Command("/bin/sh", "-c", `sleep 60`)
+	parent.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	parentDone := startBackgroundProc(t, parent)
 
 	// Give the child shell time to install the trap before we signal —
