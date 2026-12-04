@@ -28,6 +28,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/api"
 )
 
+const killSignalName = "SIGKILL"
+
 // runWatchChildExit runs watchChildExit on sr and returns the error it
 // publishes on closeReqCh.
 func runWatchChildExit(t *testing.T, sr *Exec) error {
@@ -109,12 +111,12 @@ func TestWatchChildExit_NonInit_SIGKILL(t *testing.T) {
 	}
 	sr := newWatchChildExitTestExec(t, cmd)
 	ee := requireExitError(t, runWatchChildExit(t, sr))
-	if ee.Code != nil || ee.Signal != "SIGKILL" {
+	if ee.Code != nil || ee.Signal != killSignalName {
 		t.Fatalf("ExitError = {Code:%v Signal:%q}, want nil code and SIGKILL", ee.Code, ee.Signal)
 	}
 
 	doc, raw := exitDocAfterClose(t, sr)
-	if doc.Status.ExitSignal != "SIGKILL" || doc.Status.ExitCode != nil || doc.Status.ExitedAt.IsZero() {
+	if doc.Status.ExitSignal != killSignalName || doc.Status.ExitCode != nil || doc.Status.ExitedAt.IsZero() {
 		t.Fatalf("doc status = %+v, want exitSignal SIGKILL, no exitCode, exitedAt set", doc.Status)
 	}
 	if strings.Contains(raw, `"exitCode"`) {

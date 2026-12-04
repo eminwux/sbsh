@@ -464,7 +464,6 @@ linters:
           - dupl
           - errcheck
           - funlen
-          - goconst
           - gosec
           - noctx
           - wrapcheck

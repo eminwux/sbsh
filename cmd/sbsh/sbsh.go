@@ -47,6 +47,8 @@ import (
 	"github.com/spf13/viper"
 )
 
+const defaultLogLevel = "info"
+
 //nolint:gocognit,funlen // complex because of logging and config setup
 func NewSbshRootCmd() (*cobra.Command, error) {
 	// rootCmd represents the base command when called without any subcommands.
@@ -87,7 +89,7 @@ Documentation: https://sbsh.io/cli/sbsh/
 
 			supLogLevel := viper.GetString(config.SBSH_CLIENT_LOG_LEVEL.ViperKey)
 			if supLogLevel == "" {
-				supLogLevel = "info"
+				supLogLevel = defaultLogLevel
 			}
 
 			supLogfile := viper.GetString(config.SBSH_CLIENT_LOG_FILE.ViperKey)
@@ -648,7 +650,7 @@ func LoadConfig() error {
 	config.SBSH_ROOT_PROFILES_DIR.SetDefault(profilesDir)
 
 	_ = config.SBSH_ROOT_LOG_LEVEL.BindEnv()
-	logLevel := "info"
+	logLevel := defaultLogLevel
 	if cfgDoc != nil && cfgDoc.Spec.LogLevel != "" {
 		logLevel = cfgDoc.Spec.LogLevel
 	}

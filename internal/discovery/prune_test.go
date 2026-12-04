@@ -63,7 +63,7 @@ func writeClientDoc(t *testing.T, runPath, id string, state api.ClientStatusMode
 // pass, without requiring a prior sb-ls round trip.
 func TestScanAndPruneTerminals_ReconcilesStaleReady(t *testing.T) {
 	runPath := t.TempDir()
-	writeTerminalDoc(t, runPath, "id-stale", "alpha", api.Ready, deadPid)
+	writeTerminalDoc(t, runPath, "id-stale", testTerminalName, api.Ready, deadPid)
 
 	termDir := filepath.Join(runPath, defaults.TerminalsRunPath, "id-stale")
 	if _, err := os.Stat(termDir); err != nil {
@@ -104,7 +104,7 @@ func TestScanAndPruneClients_ReconcilesStaleReady(t *testing.T) {
 // is live is not pruned (regression for the reconcile-then-prune ordering).
 func TestScanAndPruneTerminals_LeavesLive(t *testing.T) {
 	runPath := t.TempDir()
-	writeTerminalDoc(t, runPath, "id-live", "alpha", api.Ready, os.Getpid())
+	writeTerminalDoc(t, runPath, "id-live", testTerminalName, api.Ready, os.Getpid())
 
 	termDir := filepath.Join(runPath, defaults.TerminalsRunPath, "id-live")
 

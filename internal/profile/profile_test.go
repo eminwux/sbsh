@@ -31,6 +31,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/api"
 )
 
+const embedderRunPath = "/run/embedder/tty"
+
 func TestBuildTerminalSpecFromProfile_EmptyRunPath_ReturnsErrRunPathRequired(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 
@@ -377,7 +379,7 @@ func TestApplyOnePermOverride_ExplicitGIDReplacesPrior(t *testing.T) {
 // injecting runPath/terminals/<id>/. This is the embedder-opt-out path
 // for the per-terminal subdir convention. See issue #273.
 func TestApplyParamDefaults_AllExplicitArtifactPaths_SetsMetadataDir(t *testing.T) {
-	customDir := "/run/embedder/tty"
+	customDir := embedderRunPath
 	p := &BuildTerminalSpecParams{
 		RunPath:     "/run/sbsh",
 		LogFile:     filepath.Join(customDir, "log"),
@@ -396,7 +398,7 @@ func TestApplyParamDefaults_AllExplicitArtifactPaths_SetsMetadataDir(t *testing.
 // existing CLI lane must not regress — pkg/discovery.ScanTerminals still
 // finds metadata.json at the legacy location.
 func TestApplyParamDefaults_PartialOrEmptyArtifactPaths_LeavesMetadataDirEmpty(t *testing.T) {
-	customDir := "/run/embedder/tty"
+	customDir := embedderRunPath
 	tests := []struct {
 		name string
 		in   *BuildTerminalSpecParams
@@ -461,7 +463,7 @@ func TestApplyParamDefaults_PartialOrEmptyArtifactPaths_LeavesMetadataDirEmpty(t
 // kukeon's wrapper that pre-resolves the metadata location) must not have
 // its choice overwritten by the LogFile.dirname fallback.
 func TestApplyParamDefaults_PreSetMetadataDir_NotOverwritten(t *testing.T) {
-	preset := "/run/embedder/tty"
+	preset := embedderRunPath
 	p := &BuildTerminalSpecParams{
 		RunPath:     "/run/sbsh",
 		LogFile:     "/some/other/place/log",

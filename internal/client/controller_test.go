@@ -35,6 +35,8 @@ import (
 	"github.com/spf13/viper"
 )
 
+const testTerminalID = "test-terminal"
+
 func Test_ErrOpenSocketCtrl(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	sc := NewClientController(context.Background(), logger).(*Controller)
@@ -302,7 +304,7 @@ func Test_ErrContextDone(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -359,7 +361,7 @@ func Test_ErrContextDone_RPCNeverReady(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -438,7 +440,7 @@ func Test_ErrRPCServerExited(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 	go func() {
@@ -510,7 +512,7 @@ func Test_ErrCloseReq(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -583,7 +585,7 @@ func Test_ErrStartCmd(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -857,7 +859,7 @@ func Test_EventCmdExited(t *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc: func(_ error) error {
 				select {
@@ -887,7 +889,7 @@ func Test_EventCmdExited(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -901,7 +903,7 @@ func Test_EventCmdExited(t *testing.T) {
 
 	// Send EvCmdExited event
 	ev := clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvCmdExited,
 		Err:  nil,
 		When: time.Now(),
@@ -942,7 +944,7 @@ func Test_EventError(t *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc: func(_ error) error {
 				select {
@@ -972,7 +974,7 @@ func Test_EventError(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -986,7 +988,7 @@ func Test_EventError(t *testing.T) {
 
 	// Send EvError event
 	ev := clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvError,
 		Err:  errors.New("test error"),
 		When: time.Now(),
@@ -1027,7 +1029,7 @@ func Test_EventDetach(t *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc:          func(_ error) error { return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
@@ -1058,7 +1060,7 @@ func Test_EventDetach(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1072,7 +1074,7 @@ func Test_EventDetach(t *testing.T) {
 
 	// Send EvDetach event
 	ev := clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvDetach,
 		Err:  nil,
 		When: time.Now(),
@@ -1113,7 +1115,7 @@ func Test_EventDetachFailure(t *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc:          func(_ error) error { return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
@@ -1144,7 +1146,7 @@ func Test_EventDetachFailure(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1158,7 +1160,7 @@ func Test_EventDetachFailure(t *testing.T) {
 
 	// Send EvDetach event
 	ev := clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvDetach,
 		Err:  nil,
 		When: time.Now(),
@@ -1201,7 +1203,7 @@ func Test_EventError_PeerClosed(t *testing.T) {
 				}
 			},
 			AttachFunc:         func(_ *api.AttachedTerminal) error { return nil },
-			IDFunc:             func() api.ID { return "test-terminal" },
+			IDFunc:             func() api.ID { return testTerminalID },
 			CloseFunc:          func(reason error) error { closeReason <- reason; return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
 			CreateMetadataFunc: func() error { return nil },
@@ -1224,7 +1226,7 @@ func Test_EventError_PeerClosed(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1235,7 +1237,7 @@ func Test_EventError_PeerClosed(t *testing.T) {
 	<-sc.ctrlReadyCh
 
 	sc.eventsCh <- clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvError,
 		Err:  errors.New("read/write routines exited"),
 		When: time.Now(),
@@ -1285,7 +1287,7 @@ func Test_EventDetachThenError_ClientDetached(t *testing.T) {
 				}
 			},
 			AttachFunc:         func(_ *api.AttachedTerminal) error { return nil },
-			IDFunc:             func() api.ID { return "test-terminal" },
+			IDFunc:             func() api.ID { return testTerminalID },
 			CloseFunc:          func(reason error) error { closeReason <- reason; return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
 			CreateMetadataFunc: func() error { return nil },
@@ -1309,7 +1311,7 @@ func Test_EventDetachThenError_ClientDetached(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1320,7 +1322,7 @@ func Test_EventDetachThenError_ClientDetached(t *testing.T) {
 	<-sc.ctrlReadyCh
 
 	sc.eventsCh <- clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvDetach,
 		When: time.Now(),
 	}
@@ -1331,7 +1333,7 @@ func Test_EventDetachThenError_ClientDetached(t *testing.T) {
 	}
 
 	sc.eventsCh <- clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EvError,
 		Err:  errors.New("read/write routines exited"),
 		When: time.Now(),
@@ -1375,7 +1377,7 @@ func Test_EventUnknown(_ *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc:          func(_ error) error { return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
@@ -1399,7 +1401,7 @@ func Test_EventUnknown(_ *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1413,7 +1415,7 @@ func Test_EventUnknown(_ *testing.T) {
 
 	// Send unknown event type
 	ev := clientrunner.Event{
-		ID:   "test-terminal",
+		ID:   testTerminalID,
 		Type: clientrunner.EventType(999), // Unknown event type
 		Err:  nil,
 		When: time.Now(),
@@ -1606,7 +1608,7 @@ func Test_RunNewTerminalSuccess(t *testing.T) {
 				return nil
 			},
 			IDFunc: func() api.ID {
-				return "test-terminal"
+				return testTerminalID
 			},
 			CloseFunc:          func(_ error) error { return nil },
 			ResizeFunc:         func(_ api.ResizeArgs) {},
@@ -1630,7 +1632,7 @@ func Test_RunNewTerminalSuccess(t *testing.T) {
 			ID:           api.ID(clientID),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      viper.GetString("global.runPath"),
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1751,7 +1753,7 @@ func Test_ClientAttach_WaitForStartingOrReady(t *testing.T) {
 			ID:           api.ID("term-1"),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      runPath,
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 
@@ -1867,7 +1869,7 @@ func Test_ClientAttach_StateTransition(t *testing.T) {
 			ID:           api.ID("term-1"),
 			LogFile:      "/tmp/sbsh-logs/s0",
 			RunPath:      runPath,
-			TerminalSpec: &api.TerminalSpec{ID: "test-terminal"},
+			TerminalSpec: &api.TerminalSpec{ID: testTerminalID},
 		},
 	}
 

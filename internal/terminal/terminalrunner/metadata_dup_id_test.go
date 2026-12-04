@@ -29,6 +29,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/api"
 )
 
+const dupIDTerminalName = "terma"
+
 func readMetadataDoc(t *testing.T, dir string) api.TerminalDoc {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join(dir, "metadata.json"))
@@ -55,12 +57,12 @@ func TestCreateMetadata_RefusesLiveOwnerDuplicateID(t *testing.T) {
 
 	// Terminal A: alive (this test process is the recorded owner pid).
 	srA := newMetadataExec(t, runPath, "", id)
-	srA.metadata.Spec.Name = "terma"
+	srA.metadata.Spec.Name = dupIDTerminalName
 	if err := srA.CreateMetadata(); err != nil {
 		t.Fatalf("A CreateMetadata: %v", err)
 	}
 	before := readMetadataDoc(t, dir)
-	if before.Spec.Name != "terma" || before.Status.Pid != os.Getpid() {
+	if before.Spec.Name != dupIDTerminalName || before.Status.Pid != os.Getpid() {
 		t.Fatalf("A metadata not as expected: name=%q pid=%d", before.Spec.Name, before.Status.Pid)
 	}
 
@@ -77,7 +79,7 @@ func TestCreateMetadata_RefusesLiveOwnerDuplicateID(t *testing.T) {
 
 	// AC: A's metadata.json is intact — name, pid, and state unchanged.
 	after := readMetadataDoc(t, dir)
-	if after.Spec.Name != "terma" {
+	if after.Spec.Name != dupIDTerminalName {
 		t.Fatalf("A metadata name clobbered: got %q, want terma", after.Spec.Name)
 	}
 	if after.Status.Pid != before.Status.Pid {

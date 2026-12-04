@@ -83,14 +83,14 @@ func TestWatchChildExit_Init_SIGKILLDistinctFromExit137(t *testing.T) {
 	sr := newInitModeExitExec(t, "kill -9 $$")
 	err := runWatchChildExit(t, sr)
 	ee := requireExitError(t, err)
-	if ee.Code != nil || ee.Signal != "SIGKILL" {
+	if ee.Code != nil || ee.Signal != killSignalName {
 		t.Fatalf("ExitError = {Code:%v Signal:%q}, want nil code and SIGKILL", ee.Code, ee.Signal)
 	}
 	if got := err.Error(); got != "shell process exited: code=137" {
 		t.Fatalf("Error() = %q, want unchanged text", got)
 	}
 	doc, _ := exitDocAfterClose(t, sr)
-	if doc.Status.ExitSignal != "SIGKILL" || doc.Status.ExitCode != nil || doc.Status.ExitedAt.IsZero() {
+	if doc.Status.ExitSignal != killSignalName || doc.Status.ExitCode != nil || doc.Status.ExitedAt.IsZero() {
 		t.Fatalf("doc status = %+v, want exitSignal SIGKILL and no exitCode", doc.Status)
 	}
 

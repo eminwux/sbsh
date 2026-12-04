@@ -971,7 +971,7 @@ func Test_LoadConfig_Defaults(t *testing.T) {
 	if got, want := viper.GetString(config.SBSH_ROOT_RUN_PATH.ViperKey), config.DefaultRunPath(); got != want {
 		t.Fatalf("run path = %q, want %q", got, want)
 	}
-	if got := viper.GetString(config.SBSH_ROOT_LOG_LEVEL.ViperKey); got != "info" {
+	if got := viper.GetString(config.SBSH_ROOT_LOG_LEVEL.ViperKey); got != defaultLogLevel {
 		t.Fatalf("log level = %q, want info", got)
 	}
 }

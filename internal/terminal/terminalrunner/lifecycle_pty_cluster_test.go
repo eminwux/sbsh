@@ -32,6 +32,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/api"
 )
 
+const trueCommand = "/bin/true"
+
 func newDiscardLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
@@ -183,12 +185,12 @@ func TestStartTerminalMissingDir(t *testing.T) {
 func TestPrepareTerminalCommand(t *testing.T) {
 	t.Run("inherit env", func(t *testing.T) {
 		sr := newBareExec(t)
-		sr.metadata.Spec.Command = "/bin/true"
+		sr.metadata.Spec.Command = trueCommand
 		sr.metadata.Spec.EnvInherit = true
 		if err := sr.prepareTerminalCommand(); err != nil {
 			t.Fatalf("prepareTerminalCommand: %v", err)
 		}
-		if sr.cmd == nil || sr.cmd.Path != "/bin/true" {
+		if sr.cmd == nil || sr.cmd.Path != trueCommand {
 			t.Fatalf("cmd not prepared: %+v", sr.cmd)
 		}
 		if !hasEnvKey(sr.cmd.Env, "TERM=") {
@@ -199,7 +201,7 @@ func TestPrepareTerminalCommand(t *testing.T) {
 	t.Run("home only", func(t *testing.T) {
 		t.Setenv("HOME", "/home/tester")
 		sr := newBareExec(t)
-		sr.metadata.Spec.Command = "/bin/true"
+		sr.metadata.Spec.Command = trueCommand
 		sr.metadata.Spec.EnvInherit = false
 		sr.metadata.Spec.Env = []string{"CUSTOM=1"}
 		if err := sr.prepareTerminalCommand(); err != nil {
@@ -216,7 +218,7 @@ func TestPrepareTerminalCommand(t *testing.T) {
 	t.Run("home unset is fatal", func(t *testing.T) {
 		t.Setenv("HOME", "")
 		sr := newBareExec(t)
-		sr.metadata.Spec.Command = "/bin/true"
+		sr.metadata.Spec.Command = trueCommand
 		sr.metadata.Spec.EnvInherit = false
 		if err := sr.prepareTerminalCommand(); err == nil {
 			t.Fatal("expected error when HOME is unset and EnvInherit is false")
@@ -226,7 +228,7 @@ func TestPrepareTerminalCommand(t *testing.T) {
 	t.Run("preset TERM not overridden", func(t *testing.T) {
 		t.Setenv("HOME", "/home/tester")
 		sr := newBareExec(t)
-		sr.metadata.Spec.Command = "/bin/true"
+		sr.metadata.Spec.Command = trueCommand
 		sr.metadata.Spec.Env = []string{"TERM=vt100"}
 		if err := sr.prepareTerminalCommand(); err != nil {
 			t.Fatalf("prepareTerminalCommand: %v", err)
@@ -240,7 +242,7 @@ func TestPrepareTerminalCommand(t *testing.T) {
 		t.Setenv("HOME", "/home/tester")
 		dir := t.TempDir()
 		sr := newBareExec(t)
-		sr.metadata.Spec.Command = "/bin/true"
+		sr.metadata.Spec.Command = trueCommand
 		sr.metadata.Spec.Cwd = dir
 		if err := sr.prepareTerminalCommand(); err != nil {
 			t.Fatalf("prepareTerminalCommand: %v", err)

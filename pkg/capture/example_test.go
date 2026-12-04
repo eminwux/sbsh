@@ -29,6 +29,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/capture"
 )
 
+const replayedText = "one two three"
+
 // These tests use only the exported API, the way a module outside sbsh sees
 // it.
 
@@ -142,10 +144,10 @@ func TestExternal_OpenAndDecode(t *testing.T) {
 	if capture.Sniff(all) != "asciicast" {
 		t.Fatalf("Sniff = %q", capture.Sniff(all))
 	}
-	if got := string(capture.DecodeAsciicast(all)); got != "one two three" {
+	if got := string(capture.DecodeAsciicast(all)); got != replayedText {
 		t.Fatalf("DecodeAsciicast = %q", got)
 	}
-	if got, _ := capture.Replay(canonical); string(got) != "one two three" {
+	if got, _ := capture.Replay(canonical); string(got) != replayedText {
 		t.Fatalf("Replay = %q", got)
 	}
 }
@@ -183,7 +185,7 @@ func TestExternal_RenameBetweenListAndOpen(t *testing.T) {
 	_ = f.Close()
 
 	all := readSegments(t, segs)
-	if got := string(capture.DecodeAsciicast(all)); got != "one two three" {
+	if got := string(capture.DecodeAsciicast(all)); got != replayedText {
 		t.Fatalf("decoded after renames = %q", got)
 	}
 }
