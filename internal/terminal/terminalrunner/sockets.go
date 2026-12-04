@@ -283,7 +283,12 @@ func (sr *Exec) createClient(clientID *api.ID, opts attachOptions) (int, error) 
 		attachedAt:  time.Now(),
 	}
 
-	sr.addClient(cl)
+	if !sr.trackClient(cl) {
+		sr.logger.Info("CreateNewClient: terminal closing, refusing client", "id", clientID)
+		_ = ioConn.Close()
+		_ = unix.Close(cliFD)
+		return -1, errTerminalClosing
+	}
 	sr.logger.Info("CreateNewClient: client added", "id", clientID)
 	go sr.handleClient(cl)
 

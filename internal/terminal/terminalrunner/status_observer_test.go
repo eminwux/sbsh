@@ -169,33 +169,53 @@ func TestStatusObserver_AttachDetachCalls(t *testing.T) {
 	}
 }
 
-// TestStatusObserver_SleepingObserverDoesNotBlock asserts posts return at
-// once while the observer sleeps, and that closing does not wait for it.
+// TestStatusObserver_SleepingObserverDoesNotBlock asserts posts return
+// while the observer is stuck, and that closing does not wait for it.
+//
+// The observer stays blocked until the test ends, so a post that waited
+// for it would never return. The deadline only catches that hang. It is
+// not a speed budget: each updateTerminalState/markExited call also
+// fsyncs metadata.json, and that disk time varies by runner.
 func TestStatusObserver_SleepingObserverDoesNotBlock(t *testing.T) {
-	var calls sync.WaitGroup
-	calls.Add(1)
+	entered := make(chan struct{})
+	release := make(chan struct{})
 	var once sync.Once
 	sr := newObservedExec(t, func(api.TerminalDoc) {
-		once.Do(calls.Done)
-		time.Sleep(5 * time.Second)
+		once.Do(func() { close(entered) })
+		<-release
 	})
+	// Registered after newObservedExec, so it runs first and lets the
+	// dispatcher goroutine exit.
+	t.Cleanup(func() { close(release) })
+
 	if err := sr.updateTerminalState(api.Starting); err != nil {
 		t.Fatal(err)
 	}
-	calls.Wait() // observer is asleep
+	<-entered // observer is stuck
 
-	start := time.Now()
-	for range 100 {
-		if err := sr.updateTerminalState(api.Ready); err != nil {
+	done := make(chan error, 1)
+	go func() {
+		for range 100 {
+			if err := sr.updateTerminalState(api.Ready); err != nil {
+				done <- err
+				return
+			}
+		}
+		if err := sr.markExited(); err != nil {
+			done <- err
+			return
+		}
+		sr.closeStatusObserver()
+		done <- nil
+	}()
+
+	select {
+	case err := <-done:
+		if err != nil {
 			t.Fatal(err)
 		}
-	}
-	if err := sr.markExited(); err != nil {
-		t.Fatal(err)
-	}
-	sr.closeStatusObserver()
-	if d := time.Since(start); d > time.Second {
-		t.Fatalf("posting with a sleeping observer took %v", d)
+	case <-time.After(10 * time.Second):
+		t.Fatal("posting or closing blocked on a stuck observer")
 	}
 }
 

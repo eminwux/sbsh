@@ -260,9 +260,11 @@ func TestCreateNewClient_RegistersAndCleansUp(t *testing.T) {
 		t.Fatalf("CreateNewClient returned invalid fd %d", cliFD)
 	}
 
-	// addClient runs synchronously inside CreateNewClient before handleClient
-	// is spawned, so the client is registered the moment we return.
-	if _, ok := sr.getClient(id); !ok {
+	// trackClient runs synchronously inside CreateNewClient before
+	// handleClient is spawned, so the client is registered the moment we
+	// return.
+	cl, ok := sr.getClient(id)
+	if !ok {
 		t.Fatal("client not registered after CreateNewClient")
 	}
 
@@ -272,15 +274,17 @@ func TestCreateNewClient_RegistersAndCleansUp(t *testing.T) {
 		t.Fatalf("close client fd: %v", errClose)
 	}
 
-	deadline := time.Now().Add(2 * time.Second)
-	for {
-		if _, ok := sr.getClient(id); !ok {
-			break
-		}
-		if time.Now().After(deadline) {
-			t.Fatal("client not cleaned up within 2s after client-side close")
-		}
-		time.Sleep(5 * time.Millisecond)
+	// Wait for handleClient itself to return, not just for getClient to
+	// miss: removeClient runs one step before cleanupClient's metadata
+	// write, and returning early let that write race t.TempDir's cleanup
+	// (#480).
+	select {
+	case <-cl.done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handleClient did not return within 2s after client-side close")
+	}
+	if _, stillThere := sr.getClient(id); stillThere {
+		t.Fatal("client still registered after handleClient returned")
 	}
 }
 

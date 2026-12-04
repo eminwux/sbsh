@@ -48,6 +48,13 @@ const (
 	reapAfterKillGrace = 5 * time.Second
 )
 
+// clientCleanupTimeout bounds how long Close waits for the handleClient
+// goroutines to finish their cleanupClient (and its metadata write) after
+// it has closed their conns. A var so tests can shorten it. See #480.
+//
+//nolint:gochecknoglobals // test seam for the Close timeout path
+var clientCleanupTimeout = 5 * time.Second
+
 func (sr *Exec) StartTerminal(evCh chan<- Event) error {
 	// 1) Update state to Initializing
 	sr.logger.Info("starting terminal", "id", sr.id)
@@ -285,6 +292,14 @@ func (sr *Exec) shutdownChild(grace time.Duration) {
 func (sr *Exec) Close(reason error) error {
 	sr.logger.Info("closing terminal", "id", sr.id, "reason", reason)
 
+	// Every attacher is torn down below, so the final Exited document (and
+	// the observer's final document) lists none. Without this the on-disk
+	// status.attachers was cleared only by the clients' late cleanupClient
+	// writes. See #480.
+	sr.metadataMu.Lock()
+	sr.metadata.Status.Attachers = nil
+	sr.metadataMu.Unlock()
+
 	// On a natural exit the exit details are already recorded and land in
 	// this same write. markExited commits Exited in memory even if the write
 	// fails.
@@ -383,7 +398,25 @@ func (sr *Exec) Close(reason error) error {
 		}
 	}
 	clear(sr.clients)
+	sr.clientsClosed = true
 	sr.clientsMu.Unlock()
+
+	// Wait for the client goroutines' cleanupClient calls, each of which
+	// writes the attacher list into the metadata dir, so none of those
+	// writes lands after Close returns (an embedder may remove the dir as
+	// soon as Serve returns). Must run after clientsMu is released:
+	// cleanupClient takes it via removeClient. See #480.
+	sr.waitClientsDone(clientCleanupTimeout)
+
+	// Make the last metadata write before returning list no attachers.
+	// Unconditional: concurrent attacher writes commit in memory and on
+	// disk in separate steps, so two cleanupClient writes can land on disk
+	// out of order and leave a stale attacher in the file even though the
+	// in-memory list is already empty. clients is empty here, so this
+	// writes the Exited document with no attachers.
+	if err := sr.updateTerminalAttachers(); err != nil {
+		sr.logger.Debug("failed to clear attachers on close", "id", sr.id, "err", err)
+	}
 
 	// close all output subscribers
 	sr.closeAllSubscribers()

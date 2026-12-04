@@ -96,10 +96,17 @@ func TestWatchChildExit_NonInitMode_PropagatesSignal(t *testing.T) {
 	// does not get a stray core.<pid> written into the package working tree.
 	// It does not change the death: WaitStatus still reports Signaled()==true
 	// with Signal()==SIGSEGV, which is all this test asserts.
+	//
+	// Setpgid puts the shell and its background sleep in their own process
+	// group, and the cleanup kills that group: the SIGSEGV below takes only
+	// the shell, so the sleep would otherwise outlive the test (#480).
 	cmd := exec.Command("/bin/sh", "-c", "ulimit -c 0; sleep 30 & wait")
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {
 		t.Fatalf("start: %v", err)
 	}
+	pgid := cmd.Process.Pid
+	t.Cleanup(func() { _ = syscall.Kill(-pgid, syscall.SIGKILL) })
 
 	sr := newWatchChildExitTestExec(t, cmd)
 	go sr.watchChildExit()

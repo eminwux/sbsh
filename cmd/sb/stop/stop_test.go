@@ -126,7 +126,11 @@ func Test_RunStopTerminals_AlreadyExited(t *testing.T) {
 func Test_RunStopTerminals_GracefulSIGTERM(t *testing.T) {
 	// A real child the SIGTERM fallback can reap. No socket is recorded, so
 	// stopViaRPC fails fast and runStopTerminals falls back to SIGTERM.
+	// Setpgid makes the stand-in lead its own process group, so
+	// startBackgroundProc's pgroup-kill cleanup also reaps the sleep that
+	// sh forks; SIGTERM only takes sh itself (#480).
 	child := exec.Command("/bin/sh", "-c", "sleep 60")
+	child.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	_ = startBackgroundProc(t, child)
 
 	runPath := t.TempDir()

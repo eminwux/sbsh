@@ -37,7 +37,19 @@ jobs:
             mkdocs-material-
       - run: pip install mkdocs-material
       - run: pip install mkdocs-git-revision-date-localized-plugin
+      # gh-deploy builds the site into build/ (site_dir in mkdocs.yml) and
+      # pushes it to the gh-pages branch, which stays updated.
       - run: mkdocs gh-deploy --force
+      - name: Check the built site carries the custom domain
+        run: test -s build/CNAME
+      # Upload the Pages artifact here rather than in deploy_mkdocs: a
+      # re-run of a failed deploy_mkdocs then reuses this artifact instead
+      # of uploading a second "github-pages" artifact, which deploy-pages
+      # rejects.
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/
   deploy_mkdocs:
     needs: build_mkdocs
     environment:
@@ -45,16 +57,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: gh-pages
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "."
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

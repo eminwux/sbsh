@@ -91,6 +91,15 @@ type Exec struct {
 
 	clientsMu sync.RWMutex
 	clients   map[api.ID]*ioClient
+	// clientsClosed latches under clientsMu when Close tears the clients
+	// down; trackClient refuses new attachers once it is set, so no
+	// clientsWG.Add can race Close's clientsWG.Wait.
+	clientsClosed bool
+	// clientsWG counts the handleClient goroutines started by createClient.
+	// Each one stays live until its client's cleanupClient (and with it the
+	// attacher metadata write) has finished, so Close can wait for every
+	// late metadata write before it returns. See #480.
+	clientsWG sync.WaitGroup
 
 	subsMu      sync.Mutex
 	subscribers map[*subscriberWriter]struct{}
@@ -186,6 +195,10 @@ type ioClient struct {
 	// so a takeover can drop its keystrokes. Published with outWriter under
 	// clientsMu.
 	gate *inputGate
+	// done is closed when this client's handleClient goroutine returns,
+	// i.e. after its cleanupClient has finished. Set by trackClient; nil
+	// for clients registered directly through addClient.
+	done chan struct{}
 }
 
 // attachOptions are the per-client attach settings carried by an
