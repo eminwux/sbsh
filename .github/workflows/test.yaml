@@ -96,3 +96,24 @@ jobs:
       - name: Run e2e suite
         timeout-minutes: 15
         run: stdbuf -oL -eL make e2e </dev/null > >(cat) 2> >(cat >&2)
+
+  # Repeated runs under the race detector for the terminal runner and the
+  # server facade. -race slows execution and widens timing windows, so
+  # shutdown-ordering flakes that pass once on a PR and fail later on main
+  # (the #480 metadata-after-Close race) show up here before merge.
+  race:
+    name: Race
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Race tests
+        run: go test -race -count=3 ./internal/terminal/terminalrunner/... ./pkg/terminal/server/...
