@@ -19,6 +19,7 @@ package terminalrunner
 import (
 	"net"
 	"sync"
+	"time"
 
 	"github.com/eminwux/sbsh/internal/dualcopier"
 	"github.com/eminwux/sbsh/pkg/api"
@@ -92,7 +93,13 @@ func (sr *Exec) cleanupClient(client *ioClient) {
 //     client.conn into the shared pipeInW that feeds the PTY master.
 //     Keeping dualcopier here preserves its semantics for the other
 //     consumer (internal/client/clientrunner/io.go).
+//
+// handleClient does not return until the client has detached and
+// cleanupClient (including its attacher metadata write) has finished, so a
+// tracked client's goroutine spans its whole attach lifetime. Close waits on
+// sr.clientsWG for these goroutines before returning (#480).
 func (sr *Exec) handleClient(client *ioClient) {
+	defer sr.finishClient(client)
 	sr.logger.Info("client connection handler started", "client", client.id)
 
 	uc, ok := client.conn.(*net.UnixConn)
@@ -108,12 +115,17 @@ func (sr *Exec) handleClient(client *ioClient) {
 
 	// detachOnce funnels every cleanup trigger (reader error, drain
 	// lagged-detach, ctx cancel) into a single cleanupClient call.
+	// detached is closed once that call has returned; handleClient waits
+	// on it so the goroutine outlives the cleanup's metadata write.
 	var detachOnce sync.Once
+	detached := make(chan struct{})
 	detach := func() {
 		detachOnce.Do(func() {
+			defer close(detached)
 			sr.cleanupClient(client)
 		})
 	}
+	defer func() { <-detached }()
 
 	// Snapshot the initial attach paint *before* wiring the fan-out so it can
 	// be seeded ahead of any live PTY output in the ring. Seeding here (rather
@@ -230,6 +242,54 @@ func (sr *Exec) addClient(c *ioClient) {
 	sr.clientsMu.Lock()
 	sr.clients[*c.id] = c
 	sr.clientsMu.Unlock()
+}
+
+// trackClient registers c like addClient and counts its handleClient
+// goroutine in sr.clientsWG, which the caller must start. It returns false,
+// registering nothing, once Close has latched clientsClosed: the Add then
+// can never race Close's Wait, and a client attached after Close cannot
+// write metadata after Close has returned.
+func (sr *Exec) trackClient(c *ioClient) bool {
+	sr.clientsMu.Lock()
+	defer sr.clientsMu.Unlock()
+	if sr.clientsClosed {
+		return false
+	}
+	c.done = make(chan struct{})
+	sr.clients[*c.id] = c
+	sr.clientsWG.Add(1)
+	return true
+}
+
+// finishClient marks a tracked client's handleClient goroutine as done.
+// No-op for clients that trackClient did not register.
+func (sr *Exec) finishClient(c *ioClient) {
+	if c.done == nil {
+		return
+	}
+	close(c.done)
+	sr.clientsWG.Done()
+}
+
+// waitClientsDone waits for every tracked handleClient goroutine to return,
+// for at most timeout. On timeout it logs a WARN and returns false so a
+// stuck client cleanup cannot hang shutdown.
+func (sr *Exec) waitClientsDone(timeout time.Duration) bool {
+	done := make(chan struct{})
+	go func() {
+		sr.clientsWG.Wait()
+		close(done)
+	}()
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case <-done:
+		return true
+	case <-timer.C:
+		sr.logger.Warn("client cleanup did not finish before close timeout; continuing shutdown",
+			"id", sr.id, "timeout", timeout)
+		return false
+	}
 }
 
 func (sr *Exec) removeClient(c *ioClient) {

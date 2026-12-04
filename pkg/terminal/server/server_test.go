@@ -238,8 +238,11 @@ type testHarness struct {
 	srv        *server.Server
 	logger     *slog.Logger
 	socketPath string
-	serveErrCh chan error
-	cleanup    func()
+	// metadataDir is the terminal's metadata directory
+	// (<RunPath>/terminals/<id>), where metadata.json is written.
+	metadataDir string
+	serveErrCh  chan error
+	cleanup     func()
 }
 
 func startTestServer(ctx context.Context, t *testing.T) *testHarness {
@@ -295,11 +298,12 @@ func startTestServer(ctx context.Context, t *testing.T) *testHarness {
 	}
 
 	return &testHarness{
-		srv:        srv,
-		logger:     logger,
-		socketPath: socketPath,
-		serveErrCh: serveErrCh,
-		cleanup:    cleanup,
+		srv:         srv,
+		logger:      logger,
+		socketPath:  socketPath,
+		metadataDir: filepath.Join(tmp, "terminals", string(spec.ID)),
+		serveErrCh:  serveErrCh,
+		cleanup:     cleanup,
 	}
 }
 
