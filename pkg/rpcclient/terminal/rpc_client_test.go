@@ -39,6 +39,8 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+const pongMessage = "PONG"
+
 func testLogger() *slog.Logger {
 	return slog.New(slog.NewTextHandler(io.Discard, nil))
 }
@@ -113,7 +115,7 @@ func TestTerminal_Ping_Roundtrip(t *testing.T) {
 	core := &internalterminal.ControllerTest{
 		PingFunc: func(in *api.PingMessage) (*api.PingMessage, error) {
 			gotIn = in
-			return &api.PingMessage{Message: "PONG"}, nil
+			return &api.PingMessage{Message: pongMessage}, nil
 		},
 	}
 	c := newTestClient(t, core)
@@ -122,7 +124,7 @@ func TestTerminal_Ping_Roundtrip(t *testing.T) {
 	if err := c.Ping(ctx2s(t), &api.PingMessage{Message: "PING"}, out); err != nil {
 		t.Fatalf("Ping: %v", err)
 	}
-	if out.Message != "PONG" {
+	if out.Message != pongMessage {
 		t.Fatalf("Ping reply = %q; want PONG", out.Message)
 	}
 	if gotIn == nil || gotIn.Message != "PING" {
@@ -624,7 +626,7 @@ func TestCall_NonUnixConnBranch(t *testing.T) {
 	srv := rpc.NewServer()
 	core := &internalterminal.ControllerTest{
 		PingFunc: func(_ *api.PingMessage) (*api.PingMessage, error) {
-			return &api.PingMessage{Message: "PONG"}, nil
+			return &api.PingMessage{Message: pongMessage}, nil
 		},
 	}
 	if err := srv.RegisterName(api.TerminalService, &terminalrpc.TerminalControllerRPC{Core: core}); err != nil {
@@ -648,7 +650,7 @@ func TestCall_NonUnixConnBranch(t *testing.T) {
 	if err := c.Ping(ctx2s(t), &api.PingMessage{Message: "PING"}, out); err != nil {
 		t.Fatalf("Ping over pipe: %v", err)
 	}
-	if out.Message != "PONG" {
+	if out.Message != pongMessage {
 		t.Fatalf("Ping reply = %q; want PONG", out.Message)
 	}
 }
@@ -669,7 +671,7 @@ func TestNewWithDialer_EveryCallDials(t *testing.T) {
 	t.Parallel()
 	core := &internalterminal.ControllerTest{
 		PingFunc: func(_ *api.PingMessage) (*api.PingMessage, error) {
-			return &api.PingMessage{Message: "PONG"}, nil
+			return &api.PingMessage{Message: pongMessage}, nil
 		},
 		StateFunc: func() (*api.TerminalStatusMode, error) {
 			s := api.Ready
@@ -689,7 +691,7 @@ func TestNewWithDialer_EveryCallDials(t *testing.T) {
 	if err := c.Ping(ctx2s(t), &api.PingMessage{Message: "PING"}, out); err != nil {
 		t.Fatalf("Ping: %v", err)
 	}
-	if out.Message != "PONG" {
+	if out.Message != pongMessage {
 		t.Fatalf("Ping reply = %q; want PONG", out.Message)
 	}
 	var st api.TerminalStatusMode

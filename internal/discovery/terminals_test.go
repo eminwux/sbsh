@@ -76,29 +76,29 @@ func TestVerifyTerminalNameAvailable(t *testing.T) {
 
 	t.Run("empty name is always available", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, ""); err != nil {
 			t.Fatalf("expected nil for empty name, got: %v", err)
 		}
 	})
 
 	t.Run("empty runPath is always available", func(t *testing.T) {
-		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, "", "alpha"); err != nil {
+		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, "", testTerminalName); err != nil {
 			t.Fatalf("expected nil for empty runPath, got: %v", err)
 		}
 	})
 
 	t.Run("no terminals", func(t *testing.T) {
 		runPath := t.TempDir()
-		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "alpha"); err != nil {
+		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, testTerminalName); err != nil {
 			t.Fatalf("expected nil, got: %v", err)
 		}
 	})
 
 	t.Run("active terminal blocks reuse", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
-		err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "alpha")
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
+		err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, testTerminalName)
 		if err == nil {
 			t.Fatal("expected error, got nil")
 		}
@@ -109,7 +109,7 @@ func TestVerifyTerminalNameAvailable(t *testing.T) {
 
 	t.Run("active terminal does not block a different name", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "beta"); err != nil {
 			t.Fatalf("expected nil for non-colliding name, got: %v", err)
 		}
@@ -117,8 +117,8 @@ func TestVerifyTerminalNameAvailable(t *testing.T) {
 
 	t.Run("exited terminal allows reuse", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Exited, livePid)
-		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "alpha"); err != nil {
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Exited, livePid)
+		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, testTerminalName); err != nil {
 			t.Fatalf("expected nil for exited terminal, got: %v", err)
 		}
 	})
@@ -127,17 +127,17 @@ func TestVerifyTerminalNameAvailable(t *testing.T) {
 		runPath := t.TempDir()
 		// State says Ready, but the PID is gone — Reconcile should flip it to
 		// Exited under the hood, so the name becomes available.
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, deadPid)
-		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "alpha"); err != nil {
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, deadPid)
+		if err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, testTerminalName); err != nil {
 			t.Fatalf("expected nil after stale-state reconciliation, got: %v", err)
 		}
 	})
 
 	t.Run("collision picks the active match when an exited terminal shares the name", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-old", "alpha", api.Exited, livePid)
-		writeTerminalDoc(t, runPath, "id-new", "alpha", api.Ready, livePid)
-		err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, "alpha")
+		writeTerminalDoc(t, runPath, "id-old", testTerminalName, api.Exited, livePid)
+		writeTerminalDoc(t, runPath, "id-new", testTerminalName, api.Ready, livePid)
+		err := discovery.VerifyTerminalNameAvailable(ctx, logger, runPath, testTerminalName)
 		if err == nil {
 			t.Fatal("expected error, got nil")
 		}
@@ -161,7 +161,7 @@ func TestVerifyTerminalIDAvailable(t *testing.T) {
 
 	t.Run("empty id is always available", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		if err := discovery.VerifyTerminalIDAvailable(ctx, logger, runPath, ""); err != nil {
 			t.Fatalf("expected nil for empty id, got: %v", err)
 		}
@@ -182,7 +182,7 @@ func TestVerifyTerminalIDAvailable(t *testing.T) {
 
 	t.Run("active id blocks reuse even with a different name", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		// Same ID, the launcher's name (beta) differs — this is exactly the
 		// gap VerifyTerminalNameAvailable misses.
 		err := discovery.VerifyTerminalIDAvailable(ctx, logger, runPath, "id-1")
@@ -196,7 +196,7 @@ func TestVerifyTerminalIDAvailable(t *testing.T) {
 
 	t.Run("active terminal does not block a different id", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		if err := discovery.VerifyTerminalIDAvailable(ctx, logger, runPath, "id-2"); err != nil {
 			t.Fatalf("expected nil for non-colliding id, got: %v", err)
 		}
@@ -204,7 +204,7 @@ func TestVerifyTerminalIDAvailable(t *testing.T) {
 
 	t.Run("exited terminal allows id reuse", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Exited, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Exited, livePid)
 		if err := discovery.VerifyTerminalIDAvailable(ctx, logger, runPath, "id-1"); err != nil {
 			t.Fatalf("expected nil for exited terminal, got: %v", err)
 		}
@@ -212,7 +212,7 @@ func TestVerifyTerminalIDAvailable(t *testing.T) {
 
 	t.Run("stale active terminal is reconciled to exited and allows id reuse", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, deadPid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, deadPid)
 		if err := discovery.VerifyTerminalIDAvailable(ctx, logger, runPath, "id-1"); err != nil {
 			t.Fatalf("expected nil after stale-state reconciliation, got: %v", err)
 		}

@@ -61,7 +61,7 @@ func truncateMetadata(t *testing.T, dir string) {
 // though ScanTerminals can never return it.
 func TestScanAndPruneTerminals_ReapsCorruptMetadataDir(t *testing.T) {
 	runPath := t.TempDir()
-	writeTerminalDoc(t, runPath, "id-corrupt", "alpha", api.Exited, deadPid)
+	writeTerminalDoc(t, runPath, "id-corrupt", testTerminalName, api.Exited, deadPid)
 	termDir := filepath.Join(runPath, defaults.TerminalsRunPath, "id-corrupt")
 	truncateMetadata(t, termDir)
 	backdateDir(t, termDir)
@@ -307,7 +307,7 @@ func TestReportOrphanTerminalDirs(t *testing.T) {
 
 	t.Run("warns when orphans exist", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-corrupt", "alpha", api.Exited, deadPid)
+		writeTerminalDoc(t, runPath, "id-corrupt", testTerminalName, api.Exited, deadPid)
 		termDir := filepath.Join(runPath, defaults.TerminalsRunPath, "id-corrupt")
 		truncateMetadata(t, termDir)
 		backdateDir(t, termDir)
@@ -327,7 +327,7 @@ func TestReportOrphanTerminalDirs(t *testing.T) {
 
 	t.Run("silent when no orphans", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-ok", "alpha", api.Ready, os.Getpid())
+		writeTerminalDoc(t, runPath, "id-ok", testTerminalName, api.Ready, os.Getpid())
 
 		var out bytes.Buffer
 		n, err := discovery.ReportOrphanTerminalDirs(ctx, discardLogger(), runPath, &out)

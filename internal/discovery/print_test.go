@@ -31,6 +31,8 @@ import (
 	"github.com/eminwux/sbsh/pkg/api"
 )
 
+const testTerminalName = "alpha"
+
 const sampleProfile = `apiVersion: sbsh/v1beta1
 kind: TerminalProfile
 metadata:
@@ -100,20 +102,20 @@ func TestScanAndPrintTerminals(t *testing.T) {
 
 	t.Run("compact table lists active terminal", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
 		if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, false, ""); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		out := buf.String()
-		if !strings.Contains(out, "NAME") || !strings.Contains(out, "alpha") {
+		if !strings.Contains(out, "NAME") || !strings.Contains(out, testTerminalName) {
 			t.Fatalf("expected header and alpha row, got %q", out)
 		}
 	})
 
 	t.Run("wide table includes ID and labels columns", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
 		if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, true, "wide"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -126,7 +128,7 @@ func TestScanAndPrintTerminals(t *testing.T) {
 
 	t.Run("only exited terminals without printAll", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Exited, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Exited, livePid)
 		var buf bytes.Buffer
 		if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, false, ""); err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -145,7 +147,7 @@ func TestScanAndPrintTerminals_WidePIDColumn(t *testing.T) {
 	livePid := os.Getpid()
 
 	runPath := t.TempDir()
-	writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+	writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 	var buf bytes.Buffer
 	if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, true, "wide"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -176,7 +178,7 @@ func TestScanAndPrintTerminals_Formats(t *testing.T) {
 
 	t.Run("json format", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
 		if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, true, "json"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -188,7 +190,7 @@ func TestScanAndPrintTerminals_Formats(t *testing.T) {
 
 	t.Run("yaml format", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
 		if err := discovery.ScanAndPrintTerminals(ctx, logger, runPath, &buf, true, "yaml"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
@@ -273,9 +275,9 @@ func TestFindAndPrintTerminalMetadata(t *testing.T) {
 
 	t.Run("found prints metadata", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
-		if err := discovery.FindAndPrintTerminalMetadata(ctx, logger, runPath, &buf, "alpha", "json"); err != nil {
+		if err := discovery.FindAndPrintTerminalMetadata(ctx, logger, runPath, &buf, testTerminalName, "json"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if !strings.Contains(buf.String(), "id-1") {
@@ -293,9 +295,9 @@ func TestFindAndPrintTerminalMetadata(t *testing.T) {
 
 	t.Run("human format", func(t *testing.T) {
 		runPath := t.TempDir()
-		writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, livePid)
+		writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, livePid)
 		var buf bytes.Buffer
-		if err := discovery.FindAndPrintTerminalMetadata(ctx, logger, runPath, &buf, "alpha", ""); err != nil {
+		if err := discovery.FindAndPrintTerminalMetadata(ctx, logger, runPath, &buf, testTerminalName, ""); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if buf.Len() == 0 {
@@ -310,9 +312,9 @@ func TestFindAndPrintClientMetadata(t *testing.T) {
 	livePid := os.Getpid()
 
 	runPath := t.TempDir()
-	writeNamedClientDoc(t, runPath, "id-1", "alpha", api.ClientReady, livePid)
+	writeNamedClientDoc(t, runPath, "id-1", testTerminalName, api.ClientReady, livePid)
 	var buf bytes.Buffer
-	if err := discovery.FindAndPrintClientMetadata(ctx, logger, runPath, &buf, "alpha", "json"); err != nil {
+	if err := discovery.FindAndPrintClientMetadata(ctx, logger, runPath, &buf, testTerminalName, "json"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if !strings.Contains(buf.String(), "id-1") {
@@ -324,7 +326,7 @@ func TestFindTerminalByIDAndName(t *testing.T) {
 	ctx := context.Background()
 	logger := discardLogger()
 	runPath := t.TempDir()
-	writeTerminalDoc(t, runPath, "id-1", "alpha", api.Ready, os.Getpid())
+	writeTerminalDoc(t, runPath, "id-1", testTerminalName, api.Ready, os.Getpid())
 
 	got, err := discovery.FindTerminalByID(ctx, logger, runPath, "id-1")
 	if err != nil {
@@ -334,11 +336,11 @@ func TestFindTerminalByIDAndName(t *testing.T) {
 		t.Fatalf("expected id-1, got %+v", got)
 	}
 
-	got, err = discovery.FindTerminalByName(ctx, logger, runPath, "alpha")
+	got, err = discovery.FindTerminalByName(ctx, logger, runPath, testTerminalName)
 	if err != nil {
 		t.Fatalf("FindTerminalByName: %v", err)
 	}
-	if got == nil || got.Spec.Name != "alpha" {
+	if got == nil || got.Spec.Name != testTerminalName {
 		t.Fatalf("expected alpha, got %+v", got)
 	}
 }
@@ -347,13 +349,13 @@ func TestFindClientByName(t *testing.T) {
 	ctx := context.Background()
 	logger := discardLogger()
 	runPath := t.TempDir()
-	writeNamedClientDoc(t, runPath, "id-1", "alpha", api.ClientReady, os.Getpid())
+	writeNamedClientDoc(t, runPath, "id-1", testTerminalName, api.ClientReady, os.Getpid())
 
-	got, err := discovery.FindClientByName(ctx, logger, runPath, "alpha")
+	got, err := discovery.FindClientByName(ctx, logger, runPath, testTerminalName)
 	if err != nil {
 		t.Fatalf("FindClientByName: %v", err)
 	}
-	if got == nil || got.Metadata.Name != "alpha" {
+	if got == nil || got.Metadata.Name != testTerminalName {
 		t.Fatalf("expected alpha, got %+v", got)
 	}
 
@@ -374,7 +376,7 @@ func TestPrintTerminalSpec(t *testing.T) {
 	t.Run("fully populated spec", func(t *testing.T) {
 		spec := &api.TerminalSpec{
 			ID:          "id-1",
-			Name:        "alpha",
+			Name:        testTerminalName,
 			Kind:        api.TerminalLocal,
 			Command:     "/bin/bash",
 			CommandArgs: []string{"-l"},
@@ -415,7 +417,7 @@ func TestScanAndPrintProfiles(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		out := buf.String()
-		if !strings.Contains(out, "alpha") || !strings.Contains(out, "/bin/bash") {
+		if !strings.Contains(out, testTerminalName) || !strings.Contains(out, "/bin/bash") {
 			t.Fatalf("expected alpha profile row, got %q", out)
 		}
 	})
@@ -445,7 +447,7 @@ func TestScanAndPrintProfiles_FormatsAndWarnings(t *testing.T) {
 		if err := discovery.ScanAndPrintProfiles(ctx, logger, dir, &buf, &warn, "json"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if !strings.Contains(buf.String(), "alpha") {
+		if !strings.Contains(buf.String(), testTerminalName) {
 			t.Fatalf("expected json with alpha, got %q", buf.String())
 		}
 	})
@@ -479,10 +481,10 @@ func TestFindAndPrintProfileMetadata(t *testing.T) {
 		dir := t.TempDir()
 		writeProfileFile(t, dir, "alpha.yaml", sampleProfile)
 		var buf, warn bytes.Buffer
-		if err := discovery.FindAndPrintProfileMetadata(ctx, logger, dir, &buf, &warn, "alpha", "json"); err != nil {
+		if err := discovery.FindAndPrintProfileMetadata(ctx, logger, dir, &buf, &warn, testTerminalName, "json"); err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if !strings.Contains(buf.String(), "alpha") {
+		if !strings.Contains(buf.String(), testTerminalName) {
 			t.Fatalf("expected alpha in output, got %q", buf.String())
 		}
 	})
@@ -508,7 +510,7 @@ func TestLoadProfilesWrappers(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if len(profiles) != 1 || profiles[0].Metadata.Name != "alpha" {
+		if len(profiles) != 1 || profiles[0].Metadata.Name != testTerminalName {
 			t.Fatalf("expected one alpha profile, got %+v", profiles)
 		}
 		if len(warnings) != 0 {
@@ -521,7 +523,7 @@ func TestLoadProfilesWrappers(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if len(profiles) != 1 || profiles[0].Metadata.Name != "alpha" {
+		if len(profiles) != 1 || profiles[0].Metadata.Name != testTerminalName {
 			t.Fatalf("expected one alpha profile, got %+v", profiles)
 		}
 	})
@@ -529,11 +531,11 @@ func TestLoadProfilesWrappers(t *testing.T) {
 	t.Run("FindProfileByNameInDir", func(t *testing.T) {
 		dir := t.TempDir()
 		writeProfileFile(t, dir, "alpha.yaml", sampleProfile)
-		doc, _, err := discovery.FindProfileByNameInDir(ctx, logger, dir, "alpha")
+		doc, _, err := discovery.FindProfileByNameInDir(ctx, logger, dir, testTerminalName)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if doc == nil || doc.Metadata.Name != "alpha" {
+		if doc == nil || doc.Metadata.Name != testTerminalName {
 			t.Fatalf("expected alpha, got %+v", doc)
 		}
 	})
