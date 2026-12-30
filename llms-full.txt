@@ -1,0 +1,5259 @@
+# sbsh documentation
+
+> Terminal-as-Code for reproducible, persistent and shareable shell environments
+
+---
+
+## Getting Started
+
+Source: https://sbsh.io/getting-started/
+
+# Getting Started
+
+Get sbsh up and running in minutes. This guide covers installation, basic configuration, and your first terminal session.
+
+## Installation
+
+sbsh is available for Linux, macOS, and FreeBSD. See the [Installation](https://sbsh.io/install/prerequisites/) section for platform-specific instructions.
+
+### Quick Install
+
+One-liner — auto-detects OS/arch, resolves the latest release, and installs `sbsh` plus the `sb` hardlink:
+
+```bash
+curl -fsSL https://sbsh.io/install.sh | bash
+```
+
+Override defaults via env vars: `SBSH_VERSION=vX.Y.Z` (pin a tag), `SBSH_INSTALL_PREFIX=/path/bin` (default `/usr/local/bin`), `SBSH_REPO=owner/repo` (forks), `SBSH_SKIP_CHECKSUM=1`. Pass `--check` to run prerequisite checks only (`curl -fsSL https://sbsh.io/install.sh | bash -s -- --check`), or `--help` for usage.
+
+<details>
+<summary id="manual-installation">Or install manually (air-gapped / pinned release)</summary>
+
+```bash
+# Set your platform (defaults shown)
+export OS=linux        # Options: linux, darwin, freebsd
+export ARCH=amd64      # Options: amd64, arm64
+
+# Install sbsh
+curl -L -o sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-${OS}-${ARCH} && \
+chmod +x sbsh && \
+sudo install -m 0755 sbsh /usr/local/bin/sbsh && \
+sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+```
+
+</details>
+
+### Autocomplete Setup
+
+Enable command completion for bash:
+
+```bash
+cat >> ~/.bashrc <<EOF
+source <(sbsh autocomplete bash)
+source <(sb autocomplete bash)
+EOF
+```
+
+For zsh, add to `~/.zshrc`:
+
+```bash
+cat >> ~/.zshrc <<EOF
+source <(sbsh autocomplete zsh)
+source <(sb autocomplete zsh)
+EOF
+```
+
+## Your First Terminal
+
+Start a terminal with the default profile:
+
+```bash
+$ sbsh
+To detach, press ^] twice
+[sbsh-35af93de] user@host:~/projects$
+```
+
+You're now in an sbsh terminal! The terminal ID (`35af93de`) is shown in the prompt.
+
+### Detach from Terminal
+
+Press `Ctrl-]` twice to detach. The terminal keeps running:
+
+```bash
+[sbsh-35af93de] user@host:~/projects$ # Press Ctrl-] twice
+Detached
+$  # Back to your shell, but terminal is still running
+```
+
+### List Active Terminals
+
+```bash
+$ sb get terminals
+ID        NAME           PROFILE  CMD                           STATUS
+bbb4b457  quick_samwise  default  /bin/bash --norc --noprofile  Ready
+```
+
+### Reattach to a Terminal
+
+```bash
+$ sb attach quick_samwise
+[sbsh-bbb4b457] user@host:~/projects$ # Back where you left off!
+```
+
+## Using Profiles
+
+Profiles define terminal environments declaratively. Start a terminal with a profile:
+
+```bash
+$ sbsh -p k8s-default
+# Automatically configures kubectl context, shows cluster status
+```
+
+List available profiles:
+
+```bash
+$ sb get profiles
+NAME              TARGET  ENVVARS  CMD
+k8s-default       local   4 vars   /bin/bash
+terraform-prd     local   2 vars   /bin/bash
+docker-container  local   0 vars   /usr/bin/docker run ...
+```
+
+See the [Profiles Guide](https://sbsh.io/guides/profiles/) for creating your own profiles.
+
+## Next Steps
+
+- **[Concepts](https://sbsh.io/concepts/terminals/)** - Learn about terminals, profiles, and clients
+- **[Create Your First Profile](https://sbsh.io/tutorials/create-your-first-profile/)** - Build a custom profile
+- **[CLI Reference](https://sbsh.io/cli/commands/)** - Explore all available commands
+- **[FAQ](https://sbsh.io/faq/)** - Common questions and answers
+
+
+---
+
+## Prerequisites
+
+Source: https://sbsh.io/install/prerequisites/
+
+# Prerequisites
+
+System requirements and dependencies for installing sbsh.
+
+## System Requirements
+
+### Supported Operating Systems
+
+- **Linux**: All major distributions (Ubuntu, Debian, RHEL, CentOS, etc.)
+- **macOS**: macOS 10.14 (Mojave) or later
+- **FreeBSD**: FreeBSD 12.0 or later
+
+### Supported Architectures
+
+- **amd64** (x86_64): Intel and AMD processors
+- **arm64**: ARM64 processors (Apple Silicon, AWS Graviton, etc.)
+
+### System Dependencies
+
+sbsh requires minimal system dependencies:
+
+- **procps**: Process management utilities (usually pre-installed on Linux)
+- **Unix domain sockets**: For inter-process communication
+- **PTY support**: For terminal emulation
+
+### Permissions
+
+sbsh requires:
+
+- Write access to `~/.sbsh/` directory (created automatically)
+- Ability to create Unix domain sockets
+- PTY device access (usually available by default)
+
+## Verification
+
+Check if your system meets the requirements:
+
+```bash
+# Check architecture
+uname -m
+
+# Check for procps (Linux)
+which ps
+
+# Check PTY support
+test -c /dev/ptmx && echo "PTY support available"
+```
+
+## Next Steps
+
+- [Linux Installation](https://sbsh.io/install/install-linux/)
+- [macOS Installation](https://sbsh.io/install/install-macos/)
+- [Windows Installation](https://sbsh.io/install/install-windows/)
+
+
+---
+
+## Installing sbsh on Linux
+
+Source: https://sbsh.io/install/install-linux/
+
+# Installing sbsh on Linux
+
+Install sbsh on Linux systems (Ubuntu, Debian, RHEL, CentOS, etc.).
+
+## Quick Install
+
+One-liner — auto-detects arch, resolves the latest release, and installs `sbsh` plus the `sb` hardlink:
+
+```bash
+curl -fsSL https://sbsh.io/install.sh | bash
+```
+
+Override defaults via env vars: `SBSH_VERSION=vX.Y.Z` (pin a tag), `SBSH_INSTALL_PREFIX=/path/bin` (default `/usr/local/bin`), `SBSH_REPO=owner/repo` (forks), `SBSH_SKIP_CHECKSUM=1`. Pass `--check` to run prerequisite checks only (`curl -fsSL https://sbsh.io/install.sh | bash -s -- --check`), or `--help` for usage.
+
+For air-gapped or pinned-release installs, see [Manual Installation](https://sbsh.io/install/install-linux/#manual-installation) below.
+
+## Verify Installation
+
+```bash
+# Check version
+sbsh --version
+sb --version
+
+# Test basic functionality
+sbsh --help
+sb --help
+```
+
+## Autocomplete Setup
+
+### Bash
+
+Add to `~/.bashrc`:
+
+```bash
+cat >> ~/.bashrc <<EOF
+source <(sbsh autocomplete bash)
+source <(sb autocomplete bash)
+EOF
+```
+
+Reload your shell:
+
+```bash
+source ~/.bashrc
+```
+
+### Zsh
+
+Add to `~/.zshrc`:
+
+```bash
+cat >> ~/.zshrc <<EOF
+source <(sbsh autocomplete zsh)
+source <(sb autocomplete zsh)
+EOF
+```
+
+Reload your shell:
+
+```bash
+source ~/.zshrc
+```
+
+## Alternative Installation Methods
+
+### Manual Installation
+
+Download and install manually:
+
+```bash
+# Download
+wget https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+
+# Make executable
+chmod +x sbsh-linux-amd64
+
+# Install
+sudo mv sbsh-linux-amd64 /usr/local/bin/sbsh
+sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+```
+
+### User-local Installation
+
+Install to `~/bin` (add to PATH):
+
+```bash
+mkdir -p ~/bin
+curl -L -o ~/bin/sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+chmod +x ~/bin/sbsh
+ln -f ~/bin/sbsh ~/bin/sb
+
+# Add to PATH in ~/.bashrc or ~/.zshrc
+export PATH="$HOME/bin:$PATH"
+```
+
+## Troubleshooting
+
+### Permission Denied
+
+If you get permission errors, ensure the binary is executable:
+
+```bash
+chmod +x sbsh
+```
+
+### Command Not Found
+
+If `sbsh` is not found after installation:
+
+1. Verify the binary is in your PATH: `which sbsh`
+2. Check `/usr/local/bin` is in PATH: `echo $PATH`
+3. Reload your shell: `source ~/.bashrc` or `source ~/.zshrc`
+
+### PTY Issues
+
+If you encounter PTY-related errors:
+
+```bash
+# Check PTY support
+test -c /dev/ptmx && echo "PTY available"
+
+# Check permissions
+ls -l /dev/ptmx
+```
+
+## Next Steps
+
+- [Getting Started](https://sbsh.io/getting-started/) - Your first terminal session
+- [Prerequisites](https://sbsh.io/install/prerequisites/) - System requirements
+
+
+---
+
+## Installing sbsh on macOS
+
+Source: https://sbsh.io/install/install-macos/
+
+# Installing sbsh on macOS
+
+Install sbsh on macOS systems.
+
+## Quick Install
+
+One-liner — auto-detects arch (Apple Silicon / Intel), resolves the latest release, and installs `sbsh` plus the `sb` hardlink:
+
+```bash
+curl -fsSL https://sbsh.io/install.sh | bash
+```
+
+Override defaults via env vars: `SBSH_VERSION=vX.Y.Z` (pin a tag), `SBSH_INSTALL_PREFIX=/path/bin` (default `/usr/local/bin`), `SBSH_REPO=owner/repo` (forks), `SBSH_SKIP_CHECKSUM=1`. Pass `--check` to run prerequisite checks only (`curl -fsSL https://sbsh.io/install.sh | bash -s -- --check`), or `--help` for usage.
+
+For air-gapped or pinned-release installs, see [Manual Installation](https://sbsh.io/install/install-macos/#manual-installation) below.
+
+## Verify Installation
+
+```bash
+# Check version
+sbsh --version
+sb --version
+
+# Test basic functionality
+sbsh --help
+sb --help
+```
+
+## Autocomplete Setup
+
+### Bash
+
+Add to `~/.bashrc` or `~/.bash_profile`:
+
+```bash
+cat >> ~/.bash_profile <<EOF
+source <(sbsh autocomplete bash)
+source <(sb autocomplete bash)
+EOF
+```
+
+Reload your shell:
+
+```bash
+source ~/.bash_profile
+```
+
+### Zsh
+
+Add to `~/.zshrc`:
+
+```bash
+cat >> ~/.zshrc <<EOF
+source <(sbsh autocomplete zsh)
+source <(sb autocomplete zsh)
+EOF
+```
+
+Reload your shell:
+
+```bash
+source ~/.zshrc
+```
+
+## Alternative Installation Methods
+
+### Homebrew (Coming Soon)
+
+Homebrew installation is planned for future releases.
+
+### Manual Installation
+
+Download and install manually:
+
+```bash
+# Download (Apple Silicon)
+curl -L -o sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-darwin-arm64
+
+# Or for Intel Macs
+# curl -L -o sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-darwin-amd64
+
+# Make executable
+chmod +x sbsh
+
+# Install
+sudo mv sbsh /usr/local/bin/sbsh
+sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+```
+
+### User-local Installation
+
+Install to `~/bin` (add to PATH):
+
+```bash
+mkdir -p ~/bin
+curl -L -o ~/bin/sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-darwin-arm64
+chmod +x ~/bin/sbsh
+ln -f ~/bin/sbsh ~/bin/sb
+
+# Add to PATH in ~/.zshrc
+echo 'export PATH="$HOME/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+## Troubleshooting
+
+### Gatekeeper Warnings
+
+macOS may show a security warning. To allow the binary:
+
+1. Open System Settings → Privacy & Security
+2. Click "Open Anyway" if prompted
+3. Or remove the quarantine attribute:
+
+```bash
+xattr -d com.apple.quarantine sbsh
+```
+
+### Architecture Mismatch
+
+Verify your Mac's architecture:
+
+```bash
+# Check architecture
+uname -m
+# arm64 for Apple Silicon, x86_64 for Intel
+```
+
+Use the correct binary:
+
+- Apple Silicon (M1/M2/M3): `sbsh-darwin-arm64`
+- Intel Macs: `sbsh-darwin-amd64`
+
+### Command Not Found
+
+If `sbsh` is not found after installation:
+
+1. Verify the binary is in your PATH: `which sbsh`
+2. Check `/usr/local/bin` is in PATH: `echo $PATH`
+3. Reload your shell: `source ~/.zshrc` or `source ~/.bash_profile`
+
+## Next Steps
+
+- [Getting Started](https://sbsh.io/getting-started/) - Your first terminal session
+- [Prerequisites](https://sbsh.io/install/prerequisites/) - System requirements
+
+
+---
+
+## Installing sbsh on Windows
+
+Source: https://sbsh.io/install/install-windows/
+
+# Installing sbsh on Windows
+
+Windows support for sbsh is planned but not yet available. Use one of these alternatives:
+
+## Option 1: Windows Subsystem for Linux (WSL)
+
+Install sbsh in WSL and use it from Windows:
+
+### Install WSL
+
+```powershell
+# Install WSL (if not already installed)
+wsl --install
+```
+
+### Install sbsh in WSL
+
+Follow the [Linux installation instructions](https://sbsh.io/install/install-linux/) inside your WSL environment.
+
+### Usage
+
+Access sbsh from Windows:
+
+```powershell
+# From PowerShell or CMD
+wsl sbsh
+wsl sb get terminals
+```
+
+## Option 2: Docker
+
+Run sbsh in a Docker container on Windows:
+
+### Prerequisites
+
+- [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop)
+
+### Run sbsh Container
+
+```powershell
+# Run sbsh interactively
+docker run -it --rm `
+  -v ${env:USERPROFILE}\.sbsh:/root/.sbsh `
+  ghcr.io/eminwux/sbsh:v0.6.0 `
+  sbsh
+```
+
+See the [Container Usage Guide](https://sbsh.io/guides/container/) for detailed Docker instructions.
+
+## Option 3: Virtual Machine
+
+Run sbsh in a Linux virtual machine:
+
+1. Install a Linux distribution (Ubuntu, Debian, etc.) in a VM
+2. Follow the [Linux installation instructions](https://sbsh.io/install/install-linux/)
+3. Access via SSH or VM console
+
+## Native Windows Support
+
+Native Windows support is planned for future releases. This will include:
+
+- Native Windows binary
+- Windows-specific path handling
+- Integration with Windows Terminal
+- PowerShell profile support
+
+## Next Steps
+
+- [Getting Started](https://sbsh.io/getting-started/) - Your first terminal session
+- [Container Usage](https://sbsh.io/guides/container/) - Using sbsh in Docker
+
+
+---
+
+## Verifying Release Artifacts
+
+Source: https://sbsh.io/install/verify/
+
+# Verifying Release Artifacts
+
+Every sbsh release (from the first release that includes this page onward)
+publishes checksums, signatures, SBOMs and build provenance for its binaries
+and container images. All signatures are keyless: they are made in GitHub
+Actions with a short-lived [Sigstore](https://www.sigstore.dev/) certificate
+bound to the release workflow, so there is no public key to download.
+
+## What each release ships
+
+| Asset                                      | Purpose                                                      |
+| ------------------------------------------ | ------------------------------------------------------------ |
+| `sbsh-<os>-<arch>`                         | The binary (`linux`, `darwin`, `freebsd` × `amd64`, `arm64`) |
+| `sbsh-<os>-<arch>.sha256`                  | SHA-256 of that binary (used by `install.sh`)                |
+| `SHA256SUMS`                               | SHA-256 of every binary                                      |
+| `SHA256SUMS.sigstore.json`                 | cosign signature bundle for `SHA256SUMS`                     |
+| `sbsh-<os>-<arch>.spdx.json`               | SPDX SBOM for that binary (generated by syft)                |
+| `sbsh-<os>-<arch>.spdx.json.sigstore.json` | cosign attestation bundle linking the SBOM to the binary     |
+| `sbsh-image-linux-<arch>.spdx.json`        | SPDX SBOM for the container image on that platform           |
+
+The container image `ghcr.io/eminwux/sbsh` carries, by digest, a cosign
+signature, an SPDX SBOM attestation per platform, and GitHub build provenance.
+
+## Setup
+
+The examples use [cosign](https://docs.sigstore.dev/cosign/system_config/installation/)
+v3+ and the [GitHub CLI](https://cli.github.com/) (`gh attestation`).
+Set the release you are verifying and the identity of the workflow that
+signed it:
+
+```bash
+VERSION=v0.7.0   # the release tag you downloaded
+IDENTITY="https://github.com/eminwux/sbsh/.github/workflows/release.yaml@refs/tags/${VERSION}"
+ISSUER="https://token.actions.githubusercontent.com"
+```
+
+## Binaries
+
+### Checksums
+
+`install.sh` checks the per-asset `.sha256` automatically. To check a
+manual download (stock macOS: use `shasum -a 256 -c` instead):
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+### Signature
+
+Verify that `SHA256SUMS` was signed by the sbsh release workflow. Once it
+verifies, the checksum check above ties each binary to that signature:
+
+```bash
+cosign verify-blob \
+  --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  SHA256SUMS
+```
+
+### Build provenance (SLSA)
+
+```bash
+gh attestation verify sbsh-linux-amd64 --repo eminwux/sbsh
+```
+
+### SBOM
+
+Verify the SBOM attestation for a binary, then inspect the SBOM itself:
+
+```bash
+cosign verify-blob-attestation \
+  --bundle sbsh-linux-amd64.spdx.json.sigstore.json \
+  --type spdxjson \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  sbsh-linux-amd64
+
+jq '.packages[] | {name, versionInfo}' sbsh-linux-amd64.spdx.json
+```
+
+## Container image
+
+### Signature
+
+```bash
+cosign verify \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  "ghcr.io/eminwux/sbsh:${VERSION#v}"
+```
+
+### Build provenance (SLSA)
+
+```bash
+gh attestation verify "oci://ghcr.io/eminwux/sbsh:${VERSION#v}" --repo eminwux/sbsh
+```
+
+### SBOM
+
+Both platform SBOMs are attested to the multi-arch image digest. Each
+SBOM records which per-platform manifest it was scanned from:
+
+```bash
+cosign verify-attestation \
+  --type spdxjson \
+  --certificate-identity "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  "ghcr.io/eminwux/sbsh:${VERSION#v}" \
+  | jq -r '.payload' | base64 -d | jq '.predicate.name'
+```
+
+
+---
+
+## Terminals
+
+Source: https://sbsh.io/concepts/terminals/
+
+# Terminals
+
+Terminals are the core abstraction in sbsh. A terminal represents an independent shell environment that runs persistently, separate from any client process.
+
+## Terminal Lifecycle
+
+A terminal goes through several states during its lifecycle:
+
+```
+Created → Initializing → Ready → [Attached/Detached] → Exited
+```
+
+1. **Created**: Terminal process is spawned
+2. **Initializing**: `onInit` hooks are executing
+3. **Ready**: Terminal is ready for input (after `onInit` completes)
+4. **Attached/Detached**: Terminal can be attached to or detached from clients
+5. **Exited**: Terminal process has terminated
+
+See [Terminal State](https://sbsh.io/concepts/terminal-state/) for detailed state information.
+
+## Terminal Independence
+
+Terminals run as independent processes with their own process groups. Key characteristics:
+
+- **Process isolation**: Each terminal is a standalone process
+- **Survival guarantee**: Terminals continue running even if clients exit
+- **Metadata persistence**: Terminal state is stored on disk in `~/.sbsh/run/terminals/`
+- **Socket-based communication**: Clients communicate via Unix domain sockets
+
+## Terminal Discovery
+
+Terminals are discoverable by name or ID:
+
+```bash
+# List all terminals
+sb get terminals
+
+# Attach by name
+sb attach my-terminal
+
+# Attach by ID
+sb attach abc123
+```
+
+Terminal metadata is stored in `~/.sbsh/run/terminals/<id>/meta.json`, enabling discovery from any machine with access to the run directory.
+
+## Terminal Configuration
+
+Terminals are configured via [Profiles](https://sbsh.io/concepts/profiles/), which specify:
+
+- Command and arguments (`cmd`, `cmdArgs`)
+- Working directory (`cwd`)
+- Environment variables (`env`)
+- Lifecycle hooks (`onInit`, `postAttach`)
+- Custom prompts
+- Restart policies
+
+## Related Concepts
+
+- [Profiles](https://sbsh.io/concepts/profiles/) - Terminal configuration
+- [Client](https://sbsh.io/concepts/client/) - Terminal management
+- [Terminal State](https://sbsh.io/concepts/terminal-state/) - State management
+- [Multi-Attach](https://sbsh.io/concepts/multi-attach/) - Multiple clients
+- [Event Log](https://sbsh.io/concepts/event-log/) - I/O capture
+
+
+---
+
+## Profiles
+
+Source: https://sbsh.io/concepts/profiles/
+
+# Profiles
+
+Profiles are declarative YAML manifests that define terminal environments. They specify environment variables, lifecycle hooks, startup commands, and visual prompts.
+
+## Profile Structure
+
+Each profile is a YAML document with the following structure:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: profile-name
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cwd: "~"
+    cmd: /bin/bash
+    cmdArgs: []
+    inheritEnv: true
+    env:
+      KEY: value
+    prompt: "custom prompt"
+  stages:
+    onInit:
+      - script: echo "Starting..."
+    postAttach:
+      - script: echo "Attached!"
+```
+
+## Profile Components
+
+### Metadata
+
+- **`name`**: Unique identifier for the profile (required)
+
+### Spec
+
+- **`runTarget`**: Where the terminal runs (currently only `local`)
+- **`restartPolicy`**: Behavior on exit (`exit`, `restart-on-error`, `restart-unlimited`)
+- **`shell`**: Command and environment configuration
+- **`stages`**: Lifecycle hooks (`onInit`, `postAttach`)
+
+## Stage Semantics
+
+`onInit` and `postAttach` steps are **typed into the shell's PTY as input**, as if you had typed them at the prompt. sbsh does not exec them as separate subprocesses and does not wait for them to finish.
+
+- **`onInit`** runs once, after the shell has started and the prompt is set up.
+- **`postAttach`** runs on every attach, after the terminal is `Ready`.
+
+### How a step is written
+
+For each step, sbsh builds one line, `KEY="value" … script`, and writes it to the PTY followed by a newline. Steps are written in order, about 10ms apart. For example, this step:
+
+```yaml
+onInit:
+  - script: ./bootstrap.sh
+    env:
+      FOO: bar
+```
+
+is typed into the shell as:
+
+```bash
+FOO="bar" ./bootstrap.sh
+```
+
+`env` pairs are **inline prefixes, not exports**: they apply only to that command and do not persist in the shell afterwards. To set a variable for the whole session, use `spec.shell.env` or put `export FOO=bar` in a step's `script`.
+
+### Terminal state does not wait for the step
+
+The terminal moves to `OnInit` (or `PostAttach`), the steps are written, and the state moves to `Ready` **right after the last line is written**, not when the commands finish. If an `onInit` step starts a long-running foreground process (a server, `tail -f`), the terminal reports `Ready` while that process is still running. Any later steps are typed into that process's input instead of reaching the shell.
+
+### Caveats
+
+- **Env scoping**: the inline prefix applies only to the first simple command on the line. In `cd app && make`, only `cd` sees the variables. Keys are not written in a fixed order. Values go inside double quotes, so the shell still expands `$`, backticks, and `\` in them.
+- **Multi-line scripts**: every newline in `script` works like pressing Enter, so each line runs as a separate command and only the first line gets the `env` prefix. Use one line per step, or call a script file.
+- **Here-docs and interactive input**: here-docs work because the shell reads the typed lines like keyboard input, but they show up in the terminal output along with secondary prompts. The same applies to any step that waits for input.
+- **Visibility**: steps are echoed in the terminal and in its capture, and an interactive shell may save them to its history.
+
+## Profile Storage
+
+Profiles live under `~/.sbsh/profiles.d/` by default. sbsh scans the directory recursively and loads every `*.yaml` / `*.yml` file, so you can keep one profile per file, group related profiles into subdirectories, or combine several into a single multi-document YAML (documents separated by `---`). Point sbsh at a different directory with `--profiles-dir` or `SBSH_PROFILES_DIR`.
+
+## Profile Discovery
+
+List available profiles:
+
+```bash
+sb get profiles
+```
+
+## Using Profiles
+
+Start a terminal with a profile:
+
+```bash
+sbsh -p profile-name
+```
+
+## Profile Examples
+
+See the [Profiles Guide](https://sbsh.io/guides/profiles/) for comprehensive examples and reference documentation.
+
+## Related Concepts
+
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Environment Isolation](https://sbsh.io/concepts/environment-isolation/) - Environment configuration
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Complete profile reference
+
+
+---
+
+## Client
+
+Source: https://sbsh.io/concepts/client/
+
+# Client
+
+A client is a lightweight process that manages and attaches to terminals. Clients provide the control interface for terminals, handling attachment, detachment, and lifecycle management.
+
+## Client Role
+
+Clients serve several key functions:
+
+- **Terminal management**: Create, attach to, and manage terminals
+- **I/O forwarding**: Forward input/output between user and terminal
+- **Lifecycle coordination**: Coordinate terminal initialization and hooks
+- **Metadata management**: Track terminal state and attachers
+
+## Client Types
+
+### Interactive Client (`sbsh`)
+
+Launches a client attached to a terminal. Designed for interactive use:
+
+```bash
+sbsh -p my-profile
+```
+
+The client stays attached until you detach (press `Ctrl-]` twice).
+
+### Background Client
+
+Created when you attach to an existing terminal:
+
+```bash
+sb attach my-terminal
+```
+
+This creates a client that connects to the terminal, then exits when you detach.
+
+## Client Independence
+
+Key architectural principles:
+
+- **No central server**: Each client is independent
+- **Terminal survival**: Terminals continue running if the client exits
+- **Multi-attach**: Multiple clients can attach to the same terminal
+- **Process isolation**: Client crashes don't affect terminals
+
+## Client Lifecycle
+
+```
+Created → Attaching → Attached → [Detached] → Exited
+```
+
+1. **Created**: Client process spawned
+2. **Attaching**: Connecting to terminal socket
+3. **Attached**: Connected and forwarding I/O
+4. **Detached**: Disconnected but terminal continues
+5. **Exited**: Client process terminated
+
+## Client Metadata
+
+Client state is stored in `~/.sbsh/run/clients/<id>/meta.json`, including:
+
+- Terminal ID being managed
+- Attachment status
+- Creation timestamp
+- Process information
+
+## Client Overlays
+
+A program that embeds sbsh through `pkg/terminal/server` can show
+notices to attached interactive clients without writing into the
+workload's terminal. sbsh adds no RPC or keystroke for this: only the
+embedder starts an overlay, in response to its own events.
+
+- **Toast**: a small box in a screen corner. Output keeps flowing and
+  keystrokes reach the workload. sbsh redraws the box after every chunk
+  of output, puts the cursor and text style back, re-places it on
+  resize, and repaints the area underneath when the toast expires or is
+  dismissed.
+- **Takeover**: a full-screen notice or animation. Live output is held
+  for the chosen clients while the embedder writes frames, then each
+  client is redrawn from the current screen and live output resumes.
+  Keystrokes are dropped during a takeover by default, or passed to the
+  workload. The detach keystroke (`Ctrl-]` twice) is detected by the
+  client, so it keeps working.
+
+What overlays guarantee:
+
+- Overlay bytes go to client connections only. The capture file,
+  `sb screenshot` and the workload's input never see them.
+- A held client's live output is discarded, not buffered, so a takeover
+  never slows the workload, the capture or other attached clients.
+  Toast and restore redraws never wait for a client either: a client
+  that has stopped reading and whose output buffer is full is
+  disconnected as lagged instead. The exception is a toast redraw sent
+  with a chunk of live output (the box taken down before the chunk and
+  drawn again after it): it follows that output's backpressure, so a
+  live client in backpressure mode is paced rather than dropped.
+- Overlay bytes are never inserted inside an escape sequence. A switch
+  waits for the output to reach the end of the current sequence, for at
+  most 100 ms. After that, sbsh aborts the client's partial sequence
+  with CAN (0x18) and repaints the client from the screen model.
+- Redraws use absolute cursor moves inside synchronized output
+  (`CSI ?2026h` … `CSI ?2026l`) and never touch the workload's saved
+  cursor (no DECSC/DECRC).
+
+A client that draws its own notices, for example a web UI showing HTML
+toasts, opts out with `api.AttachRequest.NoOverlays` (or
+`pkg/attach.Options.DisableOverlays`) and then receives no overlay
+bytes. See [the Go library reference](https://sbsh.io/reference/library/#client-overlays)
+for the API.
+
+## Related Concepts
+
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Multi-Attach](https://sbsh.io/concepts/multi-attach/) - Multiple clients
+- [Terminal State](https://sbsh.io/concepts/terminal-state/) - State management
+
+
+---
+
+## Terminal State
+
+Source: https://sbsh.io/concepts/terminal-state/
+
+# Terminal State
+
+Terminals transition through several states during their lifecycle. Understanding these states is crucial for managing terminals effectively.
+
+## Terminal States
+
+### Initializing
+
+The terminal is being created and `onInit` hooks are executing. Input is disabled during this state.
+
+**Characteristics:**
+
+- Terminal process is running
+- `onInit` hooks are executing
+- No input accepted yet
+- Client waits for Ready state
+
+### Ready
+
+The terminal has completed initialization and is ready for input. This state is reached after all `onInit` hooks complete successfully.
+
+**Characteristics:**
+
+- Terminal is fully initialized
+- Ready to accept input
+- Can be attached to
+- `postAttach` hooks will run on attach
+
+### Attached
+
+A client is currently connected to the terminal and forwarding I/O.
+
+**Characteristics:**
+
+- Client is connected
+- I/O is being forwarded
+- User can interact with terminal
+- Multiple clients can attach (multi-attach)
+
+### Detached
+
+The terminal is running but no client is currently attached.
+
+**Characteristics:**
+
+- Terminal continues running
+- No active client connection
+- Can be reattached anytime
+- Terminal process is independent
+
+### Exited
+
+The terminal process has terminated.
+
+**Characteristics:**
+
+- Terminal process is dead
+- Cannot be attached to
+- Metadata preserved for inspection
+- May be restarted depending on `restartPolicy`
+
+## State Transitions
+
+```
+Created → Initializing → Ready → [Attached/Detached] → Exited
+```
+
+### Normal Flow
+
+1. **Created**: Terminal process spawned
+2. **Initializing**: `onInit` hooks running
+3. **Ready**: Initialization complete
+4. **Attached**: Client connects
+5. **Detached**: Client disconnects (terminal continues)
+6. **Exited**: Terminal process terminates
+
+### With Restart Policy
+
+If `restartPolicy` is set to `restart-on-error` or `restart-unlimited`:
+
+```
+Exited → (restart) → Initializing → Ready → ...
+```
+
+## Querying Terminal State
+
+```bash
+# List terminals with state
+sb get terminals
+
+# Get specific terminal info
+sb get terminal my-terminal
+```
+
+## State Persistence
+
+Terminal state is persisted in `~/.sbsh/run/terminals/<id>/meta.json`, including:
+
+- Current state
+- State transitions
+- Timestamps
+- Attacher information
+
+## Related Concepts
+
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Client](https://sbsh.io/concepts/client/) - State management
+- [Event Log](https://sbsh.io/concepts/event-log/) - State history
+
+
+---
+
+## Multi-Attach
+
+Source: https://sbsh.io/concepts/multi-attach/
+
+# Multi-Attach
+
+sbsh supports multiple clients attaching to the same terminal concurrently. This enables collaborative debugging, pair programming, and shared terminal sessions.
+
+## How Multi-Attach Works
+
+Multiple clients can connect to the same terminal simultaneously:
+
+```
+Terminal (my-terminal)
+├── Client 1 (user@host1)
+├── Client 2 (user@host2)
+└── Client 3 (user@host3)
+```
+
+All clients see the same terminal output and can send input. Input from any client is forwarded to the terminal.
+
+## Use Cases
+
+### Pair Programming
+
+Two developers can attach to the same terminal:
+
+```bash
+# Developer 1
+sb attach debug-session
+
+# Developer 2 (from different machine)
+sb attach debug-session
+```
+
+Both see the same output and can collaborate in real-time.
+
+### Collaborative Debugging
+
+Multiple team members can attach to a shared debugging terminal:
+
+```bash
+# Team member 1
+sb attach production-debug
+
+# Team member 2
+sb attach production-debug
+
+# Team member 3
+sb attach production-debug
+```
+
+### Shared Infrastructure Terminals
+
+Team members can access shared maintenance terminals:
+
+```bash
+# SRE attaches to shared terminal
+sb attach k8s-maintenance
+
+# Developer attaches to same terminal
+sb attach k8s-maintenance
+```
+
+## Multi-Attach Behavior
+
+### Input Handling
+
+Input from any attached client is forwarded to the terminal. If multiple clients send input simultaneously, it's interleaved.
+
+### Output Broadcasting
+
+Terminal output is broadcast to all attached clients. Each client receives a copy of all output.
+
+### Output Flow Control
+
+sbsh fans a terminal's PTY output to several consumers at once: every
+attached interactive client, the on-disk capture file, the live screen
+model (used for screenshots and attach repaint), and any passive
+`sb read` / `Subscribe` streams. These consumers drain at different
+speeds, so the fan-out applies two deliberately different policies when a
+consumer cannot keep up:
+
+- **Interactive attachers are flow-controlled (backpressure).** When an
+  attached terminal cannot render output as fast as the shell produces
+  it, sbsh slows the _producer_ — the shell's `write()` blocks until the
+  terminal catches up, exactly as a process is paced by a real PTY. A
+  high-throughput command such as `cat /dev/urandom | hexdump` therefore
+  scrolls at the terminal's speed and is **never** disconnected for being
+  slow.
+- **Passive observers are dropped on lag.** A `sb read` / `Subscribe`
+  consumer must never be able to stall the live session. If it falls more
+  than a bounded amount behind, it is disconnected with a
+  `[sbsh: subscriber lagged, disconnecting]` sentinel rather than being
+  allowed to apply backpressure.
+
+This split is intentional. The interactive terminal _is_ the session's
+output device and should pace the shell; a passive reader is an optional
+bystander whose slowness must not freeze the session for everyone else. A
+single paused or abandoned attacher likewise must not head-of-line-block
+the fan-out and freeze sibling attachers or the capture file. **Do not
+collapse interactive attachers onto the drop-on-lag path** — doing so
+disconnects a healthy interactive session the moment it runs a firehose.
+
+### Detachment
+
+When a client detaches, other clients remain attached. The terminal continues running independently.
+
+## Discovery Across Machines
+
+Multi-attach works across machines when they share access to the `~/.sbsh` directory:
+
+```bash
+# Machine 1
+sbsh -p my-profile --name shared-terminal
+
+# Machine 2 (with shared ~/.sbsh)
+sb attach shared-terminal
+```
+
+## Limitations
+
+- Input from multiple clients is interleaved (no coordination)
+- All clients see the same output (no filtering)
+- Requires shared filesystem access for cross-machine multi-attach
+
+## Related Concepts
+
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Client](https://sbsh.io/concepts/client/) - Client architecture
+- [Terminal State](https://sbsh.io/concepts/terminal-state/) - State management
+
+
+---
+
+## Event Log
+
+Source: https://sbsh.io/concepts/event-log/
+
+# Event Log
+
+sbsh captures complete I/O for every terminal, providing a full audit trail and enabling debugging and replay capabilities.
+
+## Log Storage
+
+Terminal logs are stored in `~/.sbsh/run/terminals/<id>/capture.log`, containing:
+
+- All terminal input
+- All terminal output
+- Timestamps (planned)
+- I/O direction markers
+
+## Log Structure
+
+The capture log contains raw terminal I/O:
+
+```
+[timestamp] > input data
+[timestamp] < output data
+```
+
+This provides a complete record of all terminal activity.
+
+## Use Cases
+
+### Debugging
+
+Review terminal logs to understand what happened:
+
+```bash
+# View terminal log
+cat ~/.sbsh/run/terminals/my-terminal/capture.log
+```
+
+### Audit Trail
+
+Complete I/O capture provides an audit trail for:
+
+- Security auditing
+- Compliance requirements
+- Incident investigation
+- Process documentation
+
+### CI/CD Integration
+
+Terminal logs are captured in CI/CD pipelines:
+
+```yaml
+# GitHub Actions
+- name: Upload terminal logs
+  if: failure()
+  uses: actions/upload-artifact@v3
+  with:
+    name: terminal-logs
+    path: ~/.sbsh/run/terminals/*
+```
+
+See the [CI/CD Guide](https://sbsh.io/guides/cicd/) for details.
+
+## Log Management
+
+### Log Size
+
+Terminal logs can grow large over time. Consider:
+
+- Regular cleanup of old terminals
+- Log rotation (planned)
+- Compression (planned)
+
+### Log Retention
+
+Terminal logs persist until the terminal is pruned:
+
+```bash
+# Prune old terminals
+sb prune --older-than 30d
+```
+
+## Metadata
+
+Terminal metadata is stored alongside logs in `~/.sbsh/run/terminals/<id>/meta.json`:
+
+- Terminal state
+- Environment variables
+- Profile information
+- Lifecycle events
+- Attacher history
+
+## Future Enhancements
+
+Planned features:
+
+- Timestamp precision
+- Log compression (xz)
+- Terminal replay based on capture
+- Structured log format
+
+## Related Concepts
+
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Terminal State](https://sbsh.io/concepts/terminal-state/) - State management
+- [CI/CD Guide](https://sbsh.io/guides/cicd/) - CI/CD integration
+
+
+---
+
+## Environment Isolation
+
+Source: https://sbsh.io/concepts/environment-isolation/
+
+# Environment Isolation
+
+sbsh provides control over environment variable inheritance and isolation, enabling reproducible environments.
+
+## Environment Inheritance
+
+### `inheritEnv: true` (Default)
+
+When `inheritEnv` is `true`, the terminal inherits all environment variables from the parent process:
+
+```yaml
+spec:
+  shell:
+    inheritEnv: true
+    env:
+      CUSTOM_VAR: "value"
+```
+
+**Use when:**
+
+- You need access to system PATH
+- SSH_AUTH_SOCK and other system variables are required
+- Full environment access is needed
+
+### `inheritEnv: false`
+
+When `inheritEnv` is `false`, the terminal starts with a minimal environment. Only variables specified in `env` are available:
+
+```yaml
+spec:
+  shell:
+    inheritEnv: false
+    env:
+      LANG: en_US.UTF-8
+      PATH: /usr/bin:/bin
+      CUSTOM_VAR: "value"
+```
+
+**Use when:**
+
+- You want reproducible, isolated environments
+- CI/CD environments that should be clean
+- Testing with controlled environments
+
+## Environment Variable Configuration
+
+### Basic Variables
+
+```yaml
+spec:
+  shell:
+    env:
+      KEY: value
+      NUMBER: "5000" # Numbers must be quoted
+      PATH: "$HOME/bin:$PATH" # Can reference other variables
+```
+
+### Variable Expansion
+
+Variables can reference other variables:
+
+```yaml
+spec:
+  shell:
+    env:
+      HOME: /home/user
+      PROJECT_DIR: "$HOME/projects"
+      PATH: "$PROJECT_DIR/bin:$PATH"
+```
+
+### Special Variables
+
+sbsh provides special variables:
+
+- `$SBSH_TERM_ID`: Current terminal ID
+- `$SBSH_TERM_PROFILE`: Current profile name
+
+## Working Directory
+
+Set the working directory with `cwd`:
+
+```yaml
+spec:
+  shell:
+    cwd: "~" # Home directory
+    # cwd: "$HOME/projects"  # Expanded path
+    # cwd: "/absolute/path"  # Absolute path
+```
+
+## Isolation Levels
+
+### Minimal Isolation
+
+```yaml
+spec:
+  shell:
+    inheritEnv: false
+    env:
+      LANG: en_US.UTF-8
+      PATH: /usr/bin:/bin
+```
+
+### Full Isolation
+
+```yaml
+spec:
+  shell:
+    inheritEnv: false
+    env:
+      LANG: en_US.UTF-8
+      PATH: /usr/bin:/bin
+      HOME: /home/user
+      USER: user
+      SHELL: /bin/bash
+```
+
+### Selective Inheritance
+
+```yaml
+spec:
+  shell:
+    inheritEnv: true
+    env:
+      NODE_ENV: "production" # Override inherited value
+      CUSTOM_VAR: "value" # Add new variable
+```
+
+## Best Practices
+
+1. **Use `inheritEnv: false` for CI/CD**: Ensures reproducible environments
+2. **Use `inheritEnv: true` for development**: Convenient access to system tools
+3. **Quote numbers**: `HISTSIZE: "5000"` not `HISTSIZE: 5000`
+4. **Use `$HOME` not `~`**: In env values, use `$HOME` for expansion
+5. **Document required variables**: List dependencies in profile comments
+
+## Related Concepts
+
+- [Profiles](https://sbsh.io/concepts/profiles/) - Profile configuration
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Complete profile reference
+
+
+---
+
+## Architecture Overview
+
+Source: https://sbsh.io/architecture/overview/
+
+# Architecture Overview
+
+sbsh is built on a clean architecture that separates terminals (work environments) from clients (controllers), making terminals as durable and manageable as background services.
+
+## Core Principles
+
+### Process Independence
+
+Terminals run as independent processes with their own process groups. This means:
+
+- Terminals survive client crashes
+- No central server or daemon process
+- Each terminal is isolated from others
+- Failures are contained to individual terminals
+
+### Separation of Concerns
+
+```
+Terminal (Environment)  ←→  Client (Controller)
+     ↓                           ↓
+  Process                   Management
+  I/O Capture              Attachment/Detachment
+  State                    Lifecycle Coordination
+```
+
+- **Terminal**: The actual shell environment that runs your commands
+- **Client**: The lightweight process that manages and attaches to terminals
+
+## Architecture Diagram
+
+```
+┌─────────────┐
+│   Client    │  Manages and attaches to terminals
+│  (sbsh/sb)  │  Handles I/O forwarding
+└──────┬──────┘  Lightweight, can exit without affecting terminals
+       │
+       │ Unix Domain Socket
+       │
+       ▼
+┌─────────────┐
+│   Terminal  │  Independent process
+│  (Process)  │  Runs shell/command
+└─────────────┘  Survives client exit
+```
+
+## Key Components
+
+### Terminals
+
+- Independent processes running shell/commands
+- Store metadata in `~/.sbsh/run/terminals/<id>/`
+- Communicate via Unix domain sockets
+- Continue running even if clients exit
+
+### Clients
+
+- Lightweight management processes
+- Handle attachment/detachment
+- Forward I/O between user and terminal
+- Can attach to existing terminals
+
+### Profiles
+
+- Declarative YAML configuration
+- Define terminal environments
+- Version-controlled and shareable
+- Specify lifecycle hooks and environment
+
+### Metadata Directory
+
+- `~/.sbsh/run/terminals/`: Terminal state and logs
+- `~/.sbsh/run/clients/`: Client state
+- Enables discovery and reattachment
+- Persists across restarts
+
+## Communication Model
+
+### Unix Domain Sockets
+
+Terminals and clients communicate via Unix domain sockets:
+
+- Located in `~/.sbsh/run/terminals/<id>/socket`
+- Enables local inter-process communication
+- No network overhead
+- File-based discovery
+
+### RPC Protocol
+
+Clients use JSON-RPC to communicate with terminals:
+
+- Structured request/response
+- State queries
+- I/O forwarding
+- Lifecycle management
+
+## Failure Model
+
+### Terminal Independence
+
+Terminals are designed to survive:
+
+- Client crashes
+- Network disconnections
+- Accidental disconnects
+- System restarts (with proper volume mounting)
+
+### No Single Point of Failure
+
+- No central server process
+- Each terminal is independent
+- Client failures don't cascade
+- Metadata persists on disk
+
+## Discovery
+
+Terminals are discoverable via metadata directory:
+
+- Structured metadata in JSON
+- Query by name or ID
+- Works across machines with shared filesystem
+- No manual socket management
+
+## Related Documentation
+
+- [Process Model](https://sbsh.io/architecture/process-model/) - Detailed process architecture
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Client](https://sbsh.io/concepts/client/) - Client architecture
+- [Comparison Guide](https://sbsh.io/guides/comparison/) - Comparison with screen/tmux
+
+
+---
+
+## Process Model
+
+Source: https://sbsh.io/architecture/process-model/
+
+# Process Model
+
+sbsh's process model ensures terminals are independent, isolated, and durable. Unlike traditional terminal multiplexers, sbsh has no central server process.
+
+## No-Server Architecture
+
+### Traditional Multiplexers (screen/tmux)
+
+```
+┌─────────────────┐
+│  Server Process │  Single process manages all sessions
+│  (screen/tmux) │  Sessions are children of server
+└────────┬────────┘  Server crash affects all sessions
+         │
+    ┌────┴────┬─────────┐
+    ▼         ▼         ▼
+ Session  Session  Session
+```
+
+**Problems:**
+
+- Single point of failure
+- Shared failure domain
+- Server crash affects all sessions
+
+### sbsh Architecture
+
+```
+┌─────────────┐  ┌─────────────┐  ┌─────────────┐
+│   Client    │  │   Client    │  │   Client    │
+│     1       │  │     2       │  │     3       │
+└──────┬──────┘  └──────┬──────┘  └──────┬──────┘
+       │                │                │
+       └────────┬───────┴────────────────┘
+                │
+         ┌──────┴──────┐
+         │   Terminal  │  Independent process
+         │  (Process)  │  Not a child of the client
+         └─────────────┘  Survives client exit
+```
+
+**Benefits:**
+
+- No single point of failure
+- Isolated failure domains
+- Client crashes don't affect terminals
+- True process independence
+
+## Process Independence
+
+### Terminal Processes
+
+Terminals run as independent processes:
+
+- Own process group
+- Not children of clients
+- Continue running if client exits
+- Can be attached to by new clients
+
+### Client Processes
+
+Clients are lightweight:
+
+- Manage terminal attachment
+- Forward I/O
+- Can exit without affecting terminals
+- New clients can attach to existing terminals
+
+## Process Lifecycle
+
+### Terminal Lifecycle
+
+```
+Terminal Process
+├── Spawned (independent)
+├── Initializing (onInit hooks)
+├── Ready (accepting input)
+├── Running (executing commands)
+└── Exited (or restarted per policy)
+```
+
+### Client Lifecycle
+
+```
+Client Process
+├── Created
+├── Attaching (connecting to terminal)
+├── Attached (forwarding I/O)
+├── Detached (disconnected)
+└── Exited (terminal continues)
+```
+
+## Isolation Benefits
+
+### Failure Isolation
+
+- Terminal crash doesn't affect other terminals
+- Client crash doesn't affect terminals
+- No cascading failures
+- Each terminal is self-contained
+
+### Resource Isolation
+
+- Each terminal has its own process
+- Independent resource limits
+- No shared memory or state
+- Clean process boundaries
+
+## Multi-Attach Process Model
+
+Multiple clients can attach to the same terminal:
+
+```
+Terminal Process
+├── Client 1 (process A)
+├── Client 2 (process B)
+└── Client 3 (process C)
+```
+
+All clients connect via the same Unix domain socket. The terminal broadcasts output to all attached clients.
+
+## Process Groups
+
+Terminals run in their own process groups:
+
+- Isolated from parent process
+- Can be managed independently
+- Proper signal handling
+- Clean process tree
+
+## Related Documentation
+
+- [Architecture Overview](https://sbsh.io/architecture/overview/) - System architecture
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Client](https://sbsh.io/concepts/client/) - Client architecture
+- [Comparison Guide](https://sbsh.io/guides/comparison/) - Comparison with screen/tmux
+
+
+---
+
+## Terminal Profiles for sbsh
+
+Source: https://sbsh.io/guides/profiles/
+
+# Terminal Profiles for sbsh
+
+Profiles define how sbsh starts and manages terminals. They let you customize the command, environment, working directory, and lifecycle hooks for your terminals.
+
+## Quick Start
+
+### Where to put your profiles
+
+sbsh scans `$HOME/.sbsh/profiles.d/` recursively by default, loading every `*.yaml` / `*.yml` file it finds. Split profiles across as many files and subdirectories as you like — one profile per file, one file per project, or one multi-document file that groups related profiles. You can also specify a different directory using:
+
+- Environment variable: `SBSH_PROFILES_DIR=/path/to/profiles.d`
+- Command flag: `sbsh --profiles-dir /path/to/profiles.d`
+
+> **Breaking change**: earlier releases loaded a single `$HOME/.sbsh/profiles.yaml` file. That path is no longer read. Move your profiles into `$HOME/.sbsh/profiles.d/` — split as individual files or keep one combined multi-document YAML, whichever you prefer.
+
+### Create your first profile
+
+1. Create the profiles directory (if it doesn't exist):
+
+   ```bash
+   mkdir -p ~/.sbsh/profiles.d
+   ```
+
+2. Copy example profiles to get started. Any combination below works because the loader scans the whole directory:
+
+   ```bash
+   # Drop one pre-combined file
+   cp <repository-root>/docs/profiles/profiles.yaml ~/.sbsh/profiles.d/examples.yaml
+
+   # Or drop individual example files — each is already a valid standalone profile
+   cp <repository-root>/docs/profiles/default.yaml <repository-root>/docs/profiles/python-venv.yaml ~/.sbsh/profiles.d/
+   ```
+
+3. Add your own profiles as new `*.yaml` files under `~/.sbsh/profiles.d/`.
+
+### Minimal example
+
+Here's the simplest profile you can create:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-terminal
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cmd: /bin/bash
+```
+
+To use it, run:
+
+```bash
+sbsh -p my-terminal
+```
+
+That's it! This will start a bash terminal with default settings.
+
+## Profile Structure
+
+Each profile is a YAML document (multiple profiles are separated by `---`). Here's the complete structure:
+
+```yaml
+apiVersion: sbsh/v1beta1 # Always use this version
+kind: TerminalProfile # Always use this kind
+metadata:
+  name: profile-name # Your profile identifier
+spec:
+  runTarget: local # Where to run (currently only "local")
+  restartPolicy: exit # What happens on exit
+  shell: # The command and environment
+    cwd: "~" # Working directory
+    cmd: /bin/bash # Command to run
+    cmdArgs: [] # Arguments for the command
+    inheritEnv: true # Inherit parent environment?
+    env: # Environment variables
+      KEY: value
+    prompt: "custom prompt" # Shell prompt (optional)
+  stages: # Lifecycle hooks (optional)
+    onInit: # Run before starting
+      - script: echo "Starting..."
+    postAttach: # Run after attaching
+      - script: echo "Attached!"
+```
+
+## Field Reference
+
+### Required fields
+
+- **`metadata.name`**: A unique identifier for this profile. Use it with `sbsh -p <name>` to start a terminal.
+
+### spec fields
+
+#### `runTarget`
+
+Where the terminal runs. Currently only `local` is supported.
+
+#### `restartPolicy`
+
+Controls what happens when the terminal exits:
+
+- **`exit`**: Don't restart — terminal terminates (default for most use cases)
+- **`restart-on-error`**: Only restart if the process exits with a non-zero code
+- **`restart-unlimited`**: Always restart the terminal when it exits
+
+**When to use each:**
+
+- Use `exit` for SSH terminals, container shells, or when you want the terminal to stay dead after it exits
+- Use `restart-on-error` for persistent services or when you want automatic recovery from crashes
+- Use `restart-unlimited` for services that should always be running
+
+#### `shell` section
+
+Defines the command and environment for your terminal.
+
+**`cwd`** (optional)
+
+- Working directory where the terminal starts
+- Use `~` for home directory (expands to `$HOME`)
+- Use `$HOME/path` for paths relative to home
+- Use absolute paths like `/tmp` for specific directories
+
+**`cmd`** (required)
+
+- Full path to the command or shell to execute
+- Examples: `/bin/bash`, `/usr/bin/zsh`, `/usr/bin/ssh`, `/usr/bin/docker`
+
+**`cmdArgs`** (optional)
+
+- Array of arguments passed to `cmd`
+- Example: `["--norc", "--noprofile"]` for bash
+- Example: `["-t", "remote-host"]` for ssh
+- Example: `["run", "--rm", "-ti", "ubuntu:latest"]` for docker
+
+**`inheritEnv`** (optional, default: `true`)
+
+- When `true`: terminal inherits all environment variables from the parent process
+- When `false`: terminal starts with a minimal environment; only variables you specify in `env` are available
+- Use `false` for reproducible, isolated environments
+- Use `true` when you want access to your full environment (PATH, SSH_AUTH_SOCK, etc.)
+
+**`env`** (optional)
+
+- Key-value map of environment variables
+- Values can reference other variables: `PATH: "$HOME/bin:$PATH"`
+- Numbers should be quoted as strings: `HISTSIZE: "5000"`
+
+**`prompt`** (optional)
+
+- Custom shell prompt string
+- Useful for identifying which profile you're using
+- Supports shell escape sequences and sbsh variables:
+  - `$SBSH_TERM_ID`: Current terminal ID
+  - `$SBSH_TERM_PROFILE`: Current profile name
+- **Quoting in YAML**: Complex prompts with escape sequences need careful quoting
+  - Single quotes: `prompt: '"\[\e[1;31m\]...\[\e[0m\]" '`
+  - Double quotes with escapes: `prompt: "\"[sbsh-$SBSH_TERM_ID] \\u@\\h:\\w$ \""`
+
+#### `stages` section (optional)
+
+Lifecycle hooks that run at specific points in the terminal lifecycle.
+
+**`onInit`**
+
+- List of commands typed into the shell once it has started; `postAttach` always runs after them
+- Steps are typed in order without waiting for the previous one to finish, so every step is sent even if an earlier one fails. Chain dependent commands with `&&` in a single step
+- See [Stage Semantics](https://sbsh.io/concepts/profiles/#stage-semantics) for how steps are written to the shell and their caveats
+- Common uses:
+  - Authenticating or configuring tools (`kubectl config use-context`)
+  - Initializing environments (`terraform init`)
+  - Setting up project state
+- Each step is a script command:
+  ```yaml
+  onInit:
+    - script: kubectl config use-context production
+    - script: terraform workspace select prod
+  ```
+
+**`postAttach`**
+
+- List of commands that run **after** you attach to the terminal
+- Useful for showing status or context when you reconnect
+- Common uses:
+  - Showing current state (`kubectl get pods`)
+  - Displaying project status
+  - Running health checks
+  ```yaml
+  postAttach:
+    - script: kubectl get pods
+    - script: git status
+  ```
+
+## Example Profiles
+
+This directory contains example profiles. Each individual `.yaml` file is a complete, standalone `TerminalProfile` document — drop any subset of them into `~/.sbsh/profiles.d/` and sbsh will load them. The combined [`profiles.yaml`](https://sbsh.io/guides/profiles/profiles.yaml) is also a valid multi-document file you can drop in as-is.
+
+### Profile Examples Index
+
+| Profile             | Description                                                     | File                                                          | Section                                                         |
+| ------------------- | --------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| `default`           | Minimal bash terminal with clean environment                    | [`default.yaml`](https://sbsh.io/guides/profiles/default.yaml)                     | [Section 1](https://sbsh.io/guides/profiles/#1-default-minimal-bash-terminal)                   |
+| `zsh`               | Minimal zsh terminal with clean environment                     | [`zsh.yaml`](https://sbsh.io/guides/profiles/zsh.yaml)                             | [Section 2](https://sbsh.io/guides/profiles/#2-zsh-minimal-zsh-terminal)                        |
+| `k8s-default`       | Kubernetes development terminal with kubectl context setup      | [`k8s-default.yaml`](https://sbsh.io/guides/profiles/k8s-default.yaml)             | [Section 3](https://sbsh.io/guides/profiles/#3-k8s-default-kubernetes-development-terminal)     |
+| `terraform-prd`     | Terraform production workspace with environment variables       | [`terraform-prd.yaml`](https://sbsh.io/guides/profiles/terraform-prd.yaml)         | [Section 4](https://sbsh.io/guides/profiles/#4-terraform-prd-terraform-production-workspace)    |
+| `k8s-pod`           | Ephemeral Kubernetes pod shell for debugging                    | [`k8s-pod.yaml`](https://sbsh.io/guides/profiles/k8s-pod.yaml)                     | [Section 5](https://sbsh.io/guides/profiles/#5-k8s-pod-ephemeral-kubernetes-pod-shell)          |
+| `docker-container`  | Docker container shell for containerized workflows              | [`docker-container.yaml`](https://sbsh.io/guides/profiles/docker-container.yaml)   | [Section 6](https://sbsh.io/guides/profiles/#6-docker-container-ephemeral-container-shell)      |
+| `ssh-pk`            | SSH remote host connection with persistent sessions             | [`ssh-pk.yaml`](https://sbsh.io/guides/profiles/ssh-pk.yaml)                       | [Section 7](https://sbsh.io/guides/profiles/#7-ssh-pk-ssh-to-remote-host)                       |
+| `python-venv`       | Python virtual environment with automatic activation            | [`python-venv.yaml`](https://sbsh.io/guides/profiles/python-venv.yaml)             | [Section 8](https://sbsh.io/guides/profiles/#8-python-venv-python-virtual-environment)          |
+| `npm-dev`           | Node.js/npm development environment with dependency management  | [`npm-dev.yaml`](https://sbsh.io/guides/profiles/npm-dev.yaml)                     | [Section 9](https://sbsh.io/guides/profiles/#9-npm-dev-nodejsnpm-development-environment)       |
+| `go-dev`            | Go/Golang development environment with module support           | [`go-dev.yaml`](https://sbsh.io/guides/profiles/go-dev.yaml)                       | [Section 10](https://sbsh.io/guides/profiles/#10-go-dev-gogolang-development)                   |
+| `ci-test`           | CI/CD test environment for local testing that mirrors CI        | [`ci-test.yaml`](https://sbsh.io/guides/profiles/ci-test.yaml)                     | [Section 11](https://sbsh.io/guides/profiles/#11-ci-test-cicd-test-environment)                 |
+| `terraform-dev`     | Terraform development workspace with environment variables      | [`terraform-dev.yaml`](https://sbsh.io/guides/profiles/terraform-dev.yaml)         | [Section 12](https://sbsh.io/guides/profiles/#12-terraform-dev-terraform-development-workspace) |
+| `terraform-staging` | Terraform staging workspace with environment variables          | [`terraform-staging.yaml`](https://sbsh.io/guides/profiles/terraform-staging.yaml) | [Section 13](https://sbsh.io/guides/profiles/#13-terraform-staging-terraform-staging-workspace) |
+| `postgres`          | PostgreSQL database shell for database operations and debugging | [`postgres.yaml`](https://sbsh.io/guides/profiles/postgres.yaml)                   | [Section 14](https://sbsh.io/guides/profiles/#14-postgres-postgresql-database-shell)            |
+| `aws-cli`           | AWS CLI environment for infrastructure management               | [`aws-cli.yaml`](https://sbsh.io/guides/profiles/aws-cli.yaml)                     | [Section 15](https://sbsh.io/guides/profiles/#15-aws-cli-aws-cli-environment)                   |
+| `docker-compose`    | Docker Compose development environment for multi-service setups | [`docker-compose.yaml`](https://sbsh.io/guides/profiles/docker-compose.yaml)       | [Section 16](https://sbsh.io/guides/profiles/#16-docker-compose-docker-compose-development)     |
+| `redis`             | Redis CLI for database operations and debugging                 | [`redis.yaml`](https://sbsh.io/guides/profiles/redis.yaml)                         | [Section 17](https://sbsh.io/guides/profiles/#17-redis-redis-cli)                               |
+| `rust-dev`          | Rust development environment with toolchain setup               | [`rust-dev.yaml`](https://sbsh.io/guides/profiles/rust-dev.yaml)                   | [Section 18](https://sbsh.io/guides/profiles/#18-rust-dev-rust-development-environment)         |
+| `mysql`             | MySQL database shell for database operations and debugging      | [`mysql.yaml`](https://sbsh.io/guides/profiles/mysql.yaml)                         | [Section 19](https://sbsh.io/guides/profiles/#19-mysql-mysql-database-shell)                    |
+| `mongo`             | MongoDB database shell for database operations and debugging    | [`mongo.yaml`](https://sbsh.io/guides/profiles/mongo.yaml)                         | [Section 20](https://sbsh.io/guides/profiles/#20-mongo-mongodb-database-shell)                  |
+
+All profiles are also available in [`profiles.yaml`](https://sbsh.io/guides/profiles/profiles.yaml) as a combined multi-document file ready to use.
+
+**To use these profiles:**
+
+```bash
+# Drop the combined multi-document file
+cp docs/profiles/profiles.yaml ~/.sbsh/profiles.d/examples.yaml
+
+# Or drop individual example files — each is already a valid standalone profile
+cp docs/profiles/default.yaml docs/profiles/python-venv.yaml ~/.sbsh/profiles.d/
+```
+
+## Example Profiles Explained
+
+### 1. `default` - Minimal bash terminal
+
+See [`default.yaml`](https://sbsh.io/guides/profiles/default.yaml) for the complete profile.
+
+A clean bash terminal with minimal environment variables:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: default
+spec:
+  runTarget: local
+  restartPolicy: restart-on-error
+  shell:
+    cwd: "~"
+    cmd: /bin/bash
+    cmdArgs: ["--norc", "--noprofile"] # Start with a clean bash
+    inheritEnv: false # Don't inherit parent env
+    env:
+      LANG: en_US.UTF-8
+      EDITOR: vim
+      HISTSIZE: "5000"
+    prompt: "\"[sbsh-$SBSH_TERM_ID] \\u@\\h:\\w$ \""
+```
+
+**Key points:**
+
+- `inheritEnv: false` creates a minimal, reproducible environment
+- `--norc --noprofile` prevents bash from loading your `.bashrc`
+- Custom prompt shows the terminal ID so you know which sbsh terminal you're in
+
+### 2. `zsh` - Minimal zsh terminal
+
+See [`zsh.yaml`](https://sbsh.io/guides/profiles/zsh.yaml) for the complete profile.
+
+A clean zsh terminal with minimal environment variables, similar to the default bash profile but using zsh:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: zsh
+spec:
+  runTarget: local
+  restartPolicy: restart-on-error
+  shell:
+    cwd: "~"
+    cmd: /bin/zsh
+    cmdArgs: ["-f"] # Start with a clean zsh (skip startup files)
+    inheritEnv: false # Don't inherit parent env
+    env:
+      LANG: en_US.UTF-8
+      EDITOR: vim
+      HISTSIZE: "5000"
+    prompt: '"[sbsh-$SBSH_TERM_ID] %n@%m:%~$ "'
+```
+
+**Key points:**
+
+- `inheritEnv: false` creates a minimal, reproducible environment
+- `-f` flag prevents zsh from loading startup files (`.zshrc`, `.zshenv`, etc.)
+- Custom prompt uses zsh format (`%n@%m:%~$`) instead of bash format (`\u@\h:\w$`)
+- `%n` is username, `%m` is hostname, `%~` is current directory in zsh prompt format
+
+### 3. `k8s-default` - Kubernetes development terminal
+
+See [`k8s-default.yaml`](https://sbsh.io/guides/profiles/k8s-default.yaml) for the complete profile.
+
+Sets up kubectl context and shows cluster info on attach.
+
+**Key points:**
+
+- `onInit` sets up the kubectl context before the shell starts
+- `postAttach` shows cluster status when you reconnect
+- Colored prompt distinguishes this profile from others
+
+### 4. `terraform-prd` - Terraform production workspace
+
+See [`terraform-prd.yaml`](https://sbsh.io/guides/profiles/terraform-prd.yaml) for the complete profile.
+
+Prepares a Terraform workspace and runs planning.
+
+**Key points:**
+
+- `restartPolicy: exit` prevents accidental restarts in production
+- `onInit` prepares the Terraform workspace before you start working
+- Environment variable `TF_VAR_environment` is available to Terraform
+
+### 5. `k8s-pod` - Ephemeral Kubernetes pod shell
+
+See [`k8s-pod.yaml`](https://sbsh.io/guides/profiles/k8s-pod.yaml) for the complete profile.
+
+Creates a temporary Kubernetes pod and drops you into a shell.
+
+**Key points:**
+
+- Uses `kubectl run` to create an ephemeral pod
+- `--rm` removes the pod when it exits
+- `-ti` allocates a pseudo-TTY and keeps STDIN open
+
+### 6. `docker-container` - Ephemeral container shell
+
+See [`docker-container.yaml`](https://sbsh.io/guides/profiles/docker-container.yaml) for the complete profile.
+
+Starts a temporary Docker container and drops you into a shell.
+
+**Key points:**
+
+- `cmd` is `docker`, not a shell
+- `cmdArgs` contains all the docker arguments
+- `--rm` removes the container when it exits
+- `-ti` allocates a pseudo-TTY and keeps STDIN open
+
+### 7. `ssh-pk` - SSH to remote host
+
+See [`ssh-pk.yaml`](https://sbsh.io/guides/profiles/ssh-pk.yaml) for the complete profile.
+
+Connects to a remote host using SSH.
+
+**Key points:**
+
+- `cmd` is `ssh`
+- `cmdArgs` contains SSH options and the host alias/name
+- `-t` forces pseudo-TTY allocation (needed for interactive shells)
+
+### 8. `python-venv` - Python virtual environment
+
+See [`python-venv.yaml`](https://sbsh.io/guides/profiles/python-venv.yaml) for the complete profile.
+
+Sets up a Python development environment with virtual environment activation. Teams can share this profile to ensure everyone uses the same Python environment for local development.
+
+**Key points:**
+
+- `onInit` creates a virtual environment if it doesn't exist, then activates it
+- Sets `PYTHONPATH` to include the project directory
+- `postAttach` reactivates the venv and shows Python/pip versions when reconnecting
+- Uses yellow-colored prompt to distinguish Python environments
+- `inheritEnv: true` allows PATH and other tools to work correctly
+- Teams can customize the `cwd` path to match their project location
+
+**Customization:**
+
+- Update `cwd` to point to your project directory
+- Adjust `venv` directory name if your team uses a different convention (e.g., `.venv`, `env`)
+- Add additional environment variables or setup steps as needed
+
+### 9. `npm-dev` - Node.js/npm development environment
+
+See [`npm-dev.yaml`](https://sbsh.io/guides/profiles/npm-dev.yaml) for the complete profile.
+
+Sets up a Node.js development environment with dependency installation. Teams can share this profile to ensure consistent Node.js environment setup across team members.
+
+**Key points:**
+
+- `onInit` checks Node/npm versions and installs dependencies if `node_modules` doesn't exist
+- Sets `NODE_ENV=development` for proper development mode
+- `postAttach` shows Node/npm versions and project name when reconnecting
+- Uses cyan-colored prompt to distinguish Node.js environments
+- `inheritEnv: true` allows PATH and npm/node binaries to work correctly
+- Teams can customize the `cwd` path to match their project location
+
+**Customization:**
+
+- Update `cwd` to point to your project directory
+- Modify `npm install` command if you use different package managers (yarn, pnpm) or need additional flags
+- Add environment variables for API keys, database URLs, or other configuration
+- Adjust lifecycle hooks to run tests, linting, or other setup steps
+
+### 10. `go-dev` - Go/Golang development
+
+See [`go-dev.yaml`](https://sbsh.io/guides/profiles/go-dev.yaml) for the complete profile.
+
+Sets up a Go development environment with module support. Teams can share this profile to ensure consistent Go environment setup across team members.
+
+**Key points:**
+
+- `onInit` checks Go version, shows GOROOT and GOPATH, and verifies Go modules if present
+- Sets `GO111MODULE=on` to enable Go modules
+- Sets `CGO_ENABLED=1` for CGO support (useful for many Go packages)
+- `postAttach` shows Go version and module information when reconnecting
+- Uses blue-colored prompt to distinguish Go environments
+- `inheritEnv: true` allows PATH and Go tools to work correctly
+- Teams can customize the `cwd` path to match their project location
+
+**Customization:**
+
+- Update `cwd` to point to your project directory
+- Adjust `GO111MODULE` or `CGO_ENABLED` based on your project needs
+- Add additional environment variables for Go-specific configuration
+- Modify lifecycle hooks to run tests, builds, or other setup steps
+
+### 11. `ci-test` - CI/CD test environment
+
+See [`ci-test.yaml`](https://sbsh.io/guides/profiles/ci-test.yaml) for the complete profile.
+
+Sets up a local test environment that mirrors CI/CD pipelines. Use this profile to test locally with the same environment variables as your CI system.
+
+**Key points:**
+
+- Sets `CI=true` to indicate CI environment
+- Sets `NODE_ENV=test` and `PYTHON_ENV=test` for test configurations
+- `restartPolicy: exit` ensures clean test runs
+- `onInit` confirms CI environment variables are set
+- `postAttach` displays current environment status
+- Uses purple-colored prompt to distinguish CI test environments
+- `inheritEnv: true` allows access to system tools and PATH
+
+**Customization:**
+
+- Add additional CI-specific environment variables
+- Customize test environment variables based on your CI/CD setup
+- Add lifecycle hooks to run tests or setup test databases
+- Adjust `cwd` to point to your project directory
+
+### 12. `terraform-dev` - Terraform development workspace
+
+See [`terraform-dev.yaml`](https://sbsh.io/guides/profiles/terraform-dev.yaml) for the complete profile.
+
+Prepares a Terraform development workspace with environment-specific configuration. Similar to `terraform-prd` but for development environments.
+
+**Key points:**
+
+- `restartPolicy: exit` prevents accidental restarts in development
+- `onInit` prepares the Terraform workspace for development before you start working
+- Environment variable `TF_VAR_environment: "dev"` is available to Terraform
+- Uses blue-colored prompt (vs red for production) to distinguish environments
+- Automatically runs `terraform workspace use dev` and `terraform init`
+
+**Customization:**
+
+- Update `cwd` to point to your Terraform project directory
+- Add additional Terraform variables via `env` section
+- Modify lifecycle hooks to run specific Terraform commands
+- Adjust workspace name if your team uses different naming conventions
+
+### 13. `terraform-staging` - Terraform staging workspace
+
+See [`terraform-staging.yaml`](https://sbsh.io/guides/profiles/terraform-staging.yaml) for the complete profile.
+
+Prepares a Terraform staging workspace with environment-specific configuration. Similar to `terraform-prd` and `terraform-dev` but for staging environments.
+
+**Key points:**
+
+- `restartPolicy: exit` prevents accidental restarts in staging
+- `onInit` prepares the Terraform workspace for staging before you start working
+- Environment variable `TF_VAR_environment: "staging"` is available to Terraform
+- Uses yellow-colored prompt (vs red for production, blue for dev) to distinguish environments
+- Automatically runs `terraform workspace use staging` and `terraform init`
+
+**Customization:**
+
+- Update `cwd` to point to your Terraform project directory
+- Add additional Terraform variables via `env` section
+- Modify lifecycle hooks to run specific Terraform commands
+- Adjust workspace name if your team uses different naming conventions
+
+### 14. `postgres` - PostgreSQL database shell
+
+See [`postgres.yaml`](https://sbsh.io/guides/profiles/postgres.yaml) for the complete profile.
+
+Connects to a PostgreSQL database using the `psql` CLI. Perfect for database operations, debugging, and administration with persistent terminal sessions.
+
+**Key points:**
+
+- `cmd` is `psql`, not a shell
+- `cmdArgs` contains connection parameters: host, user, and database
+- Uses environment variables for connection: `PGHOST`, `PGUSER`, `PGDATABASE`, `PGPORT`
+- `restartPolicy: exit` ensures clean disconnection
+- Password can be set via `PGPASSWORD` environment variable or entered interactively
+
+**Customization:**
+
+- Update environment variables to match your PostgreSQL connection details
+- Add additional `psql` command-line arguments if needed
+- Use connection string format: `psql "postgresql://user:password@host:port/database"`
+- Set `PGPASSWORD` in environment for non-interactive password entry
+
+### 15. `aws-cli` - AWS CLI environment
+
+See [`aws-cli.yaml`](https://sbsh.io/guides/profiles/aws-cli.yaml) for the complete profile.
+
+Sets up an AWS CLI environment for infrastructure management. Perfect for managing AWS resources with consistent profile and region configuration.
+
+**Key points:**
+
+- `onInit` verifies AWS CLI installation and authenticates with AWS
+- Sets AWS profile and region via environment variables: `AWS_PROFILE`, `AWS_REGION`, `AWS_DEFAULT_REGION`
+- `postAttach` shows current AWS identity and configuration when reconnecting
+- Uses yellow-colored prompt showing AWS profile and region
+- Verifies AWS credentials with `aws sts get-caller-identity`
+- `inheritEnv: true` allows AWS CLI and other tools to work correctly
+
+**Customization:**
+
+- Update `AWS_PROFILE` to use a specific AWS profile
+- Change `AWS_REGION` to your preferred default region
+- Add additional AWS-specific environment variables
+- Modify lifecycle hooks to verify specific AWS resources or run AWS commands
+
+### 16. `docker-compose` - Docker Compose development
+
+See [`docker-compose.yaml`](https://sbsh.io/guides/profiles/docker-compose.yaml) for the complete profile.
+
+Sets up a Docker Compose development environment for managing multi-service applications. Automatically starts services and shows status on attach.
+
+**Key points:**
+
+- `onInit` checks docker-compose version and starts services if `docker-compose.yml` exists
+- `postAttach` shows service status and recent logs when reconnecting
+- Sets `COMPOSE_PROJECT_NAME` to organize Docker Compose projects
+- Uses cyan-colored prompt to distinguish Docker Compose environments
+- `inheritEnv: true` allows Docker and docker-compose commands to work correctly
+- Automatically runs `docker-compose up -d` to start services in detached mode
+
+**Customization:**
+
+- Update `cwd` to point to your project directory with `docker-compose.yml`
+- Modify `COMPOSE_PROJECT_NAME` to match your project naming
+- Add lifecycle hooks to run specific docker-compose commands
+- Adjust service startup behavior (e.g., `docker-compose up` vs `docker-compose up -d`)
+
+### 17. `redis` - Redis CLI
+
+See [`redis.yaml`](https://sbsh.io/guides/profiles/redis.yaml) for the complete profile.
+
+Connects to a Redis instance using the `redis-cli` command. Perfect for debugging cache issues and performing Redis operations with persistent sessions.
+
+**Key points:**
+
+- `cmd` is `redis-cli`, not a shell
+- `cmdArgs` contains connection parameters: host and port
+- Uses environment variables for connection: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
+- `restartPolicy: exit` ensures clean disconnection
+- Password can be set via `REDIS_PASSWORD` environment variable or passed via `-a` flag
+
+**Customization:**
+
+- Update environment variables to match your Redis connection details
+- Add password authentication: `-a "$REDIS_PASSWORD"` in `cmdArgs`
+- Use connection string format: `redis-cli -u redis://password@host:port`
+- Add additional Redis CLI options as needed
+
+### 18. `rust-dev` - Rust development environment
+
+See [`rust-dev.yaml`](https://sbsh.io/guides/profiles/rust-dev.yaml) for the complete profile.
+
+Sets up a Rust development environment with toolchain verification. Teams can share this profile to ensure consistent Rust environment setup across team members.
+
+**Key points:**
+
+- `onInit` checks Rust and Cargo versions, verifies Rust project if `Cargo.toml` exists
+- Sets `RUST_BACKTRACE=1` for better error debugging
+- `postAttach` shows Rust/Cargo versions and project information when reconnecting
+- Uses red-colored prompt to distinguish Rust environments
+- `inheritEnv: true` allows PATH and Rust tools to work correctly
+- Teams can customize the `cwd` path to match their project location
+
+**Customization:**
+
+- Update `cwd` to point to your project directory
+- Adjust `RUST_BACKTRACE` setting based on your debugging needs
+- Add additional Rust-specific environment variables
+- Modify lifecycle hooks to run tests, builds, or other setup steps
+
+### 19. `mysql` - MySQL database shell
+
+See [`mysql.yaml`](https://sbsh.io/guides/profiles/mysql.yaml) for the complete profile.
+
+Connects to a MySQL database using the `mysql` CLI. Perfect for database operations, debugging, and administration with persistent terminal sessions.
+
+**Key points:**
+
+- `cmd` is `mysql`, not a shell
+- `cmdArgs` contains connection parameters: host, user, database, and password prompt
+- Uses environment variables for connection: `MYSQL_HOST`, `MYSQL_USER`, `MYSQL_DATABASE`, `MYSQL_PASSWORD`
+- `restartPolicy: exit` ensures clean disconnection
+- Password can be set via `MYSQL_PWD` environment variable or entered interactively with `-p` flag
+
+**Customization:**
+
+- Update environment variables to match your MySQL connection details
+- Use `MYSQL_PWD` environment variable for non-interactive password entry (less secure)
+- Add additional MySQL command-line arguments if needed
+- Use connection string format: `mysql -h host -u user -p password database`
+
+### 20. `mongo` - MongoDB database shell
+
+See [`mongo.yaml`](https://sbsh.io/guides/profiles/mongo.yaml) for the complete profile.
+
+Connects to a MongoDB database using the `mongosh` CLI (MongoDB Shell). Perfect for database operations, debugging, and administration with persistent terminal sessions.
+
+**Key points:**
+
+- `cmd` is `mongosh`, not a shell
+- `cmdArgs` contains connection URI: `mongodb://localhost:27017` by default
+- Uses environment variables for connection: `MONGO_URI`, `MONGO_HOST`, `MONGO_PORT`, `MONGO_DATABASE`, `MONGO_USER`, `MONGO_PASSWORD`
+- `restartPolicy: exit` ensures clean disconnection
+- Supports connection string format: `mongodb://user:password@host:port/database`
+
+**Customization:**
+
+- Update `MONGO_URI` to match your MongoDB connection string
+- Use individual environment variables (`MONGO_HOST`, `MONGO_PORT`, etc.) to build connection string
+- Add authentication: `mongodb://username:password@host:port/database`
+- Add additional mongosh command-line arguments if needed
+- Use connection string with authentication: Update `MONGO_URI` to include credentials
+
+## Creating Your Own Profile
+
+### Step-by-step guide
+
+1. **Start with a copy**: Copy an existing profile that's close to what you need
+2. **Change the name**: Update `metadata.name` to something meaningful
+3. **Customize the command**: Set `cmd` and `cmdArgs` for what you want to run
+4. **Set the working directory**: Use `cwd` to start in the right place
+5. **Configure environment**: Add `env` variables or set `inheritEnv`
+6. **Add lifecycle hooks**: Use `onInit` and `postAttach` if needed
+7. **Test it**: Run `sbsh -p <your-profile-name>` and verify everything works
+
+### Best practices
+
+1. **Use descriptive names**: `my-project-dev` is better than `test1`
+2. **Prefer `cmdArgs` arrays**: Keep `cmd` clean and use `cmdArgs` for arguments
+3. **Use `inheritEnv: false` for isolation**: Better for reproducible environments
+4. **Use `inheritEnv: true` for convenience**: When you need full PATH and other tools
+5. **Quote numbers in env**: `HISTSIZE: "5000"` not `HISTSIZE: 5000`
+6. **Use `~` for home directory**: It's expanded at terminal start
+7. **Use `restartPolicy: exit` for containers/SSH**: These should exit cleanly
+8. **Use `restartPolicy: restart-on-error` for services**: When you want resilience
+
+## Common Issues and Solutions
+
+### Profile not found
+
+**Problem**: `sbsh` says "profile not found"
+
+**Solutions:**
+
+- Check the profile name matches exactly (case-sensitive)
+- Verify `~/.sbsh/profiles.d/` exists and contains at least one `*.yaml` / `*.yml` file
+- Run `sb get profiles` to see available profiles
+- If completion or `sb get profiles` looks empty or short, run `sb validate profiles` — it lists every malformed file, schema-invalid document, and duplicate profile name the loader skipped
+- Check if you're using a custom profiles directory path (`--profiles-dir` or `SBSH_PROFILES_DIR`)
+
+### Environment variables not working
+
+**Problem**: Environment variables aren't available in the terminal
+
+**Solutions:**
+
+- If `inheritEnv: false`, make sure variables are in the `env` map
+- Use `$HOME` instead of `~` in env values
+- Quote variable values that contain spaces or special characters
+- Numbers must be strings: `"5000"` not `5000`
+
+### Prompt not showing colors
+
+**Problem**: Shell prompt lacks colors or escape sequences
+
+**Solutions:**
+
+- Quote prompts carefully in YAML
+- Use double quotes around the prompt string: `prompt: '"\[\e[1;31m\]...\""`
+- Test with simpler prompts first, then add complexity
+- Remember to escape backslashes: `\\u` not `\u`
+
+### Stages not running
+
+**Problem**: Commands in `onInit` or `postAttach` don't execute
+
+**Solutions:**
+
+- Verify YAML syntax is correct (indentation matters!)
+- Check that `script:` is indented under each stage item
+- Ensure commands are available in the environment
+- Use absolute paths for commands if PATH isn't set
+
+### Tilde (`~`) not expanding
+
+**Problem**: `~` appears literally instead of expanding to home directory
+
+**Solutions:**
+
+- Tilde expands in `cwd` but not in `env` values
+- Use `$HOME` in environment variables: `PATH: "$HOME/bin:$PATH"`
+- Use absolute paths if expansion is unreliable
+
+## Testing Your Profiles
+
+1. **Validate syntax**: Use a YAML validator or check with `yaml` tools
+2. **List profiles**: Run `sb get profiles` to see if your profile appears
+3. **Test the profile**: Run `sbsh -p <profile-name>` to start a terminal
+4. **Check environment**: Run `env` to verify variables are set correctly
+5. **Test stages**: Detach and reattach to verify `postAttach` runs
+6. **Test restart policy**: Exit the terminal and see if it restarts as expected
+
+## Viewing Available Profiles
+
+List all profiles discovered under your profiles directory:
+
+```bash
+sb get profiles
+```
+
+This shows:
+
+- Profile name
+- Run target
+- Number of environment variables
+- Command that will be executed
+
+If shell completion for `sbsh -p` looks empty or short, run `sb validate profiles` — it scans the same directory and lists every malformed file, schema-invalid document, and duplicate profile name the loader skipped.
+
+## Custom Profile Directory Location
+
+By default, sbsh scans `~/.sbsh/profiles.d/`. To use a different directory:
+
+**Using environment variable:**
+
+```bash
+export SBSH_PROFILES_DIR=/path/to/custom/profiles.d
+sbsh -p my-profile
+```
+
+**Using command flag:**
+
+```bash
+sbsh --profiles-dir /path/to/custom/profiles.d -p my-profile
+```
+
+The flag overrides the environment variable, which overrides the built-in default.
+
+## Profile File Organization
+
+sbsh scans the profiles directory recursively and loads every `*.yaml` / `*.yml` file. Each file may contain a single profile or several documents separated by `---`. There is no required layout — group profiles by project, by environment, or leave them all flat — whatever fits your workflow.
+
+Resilience guarantees:
+
+- A malformed YAML file never prevents other files from loading; the offending file is named in a loader warning.
+- A schema-invalid document (missing `apiVersion` / `kind` / `metadata.name`) never prevents other documents from loading.
+- Duplicate profile names are resolved first-wins (lexicographic load order); each duplicate is reported as a warning naming both the skipped file and the file that won.
+
+Warnings are printed to stderr by interactive commands and listed in full by `sb validate profiles`.
+
+Example layouts that all work:
+
+```bash
+# Flat, one file per profile
+~/.sbsh/profiles.d/default.yaml
+~/.sbsh/profiles.d/k8s.yaml
+
+# Grouped per tool
+~/.sbsh/profiles.d/k8s/staging.yaml
+~/.sbsh/profiles.d/k8s/production.yaml
+~/.sbsh/profiles.d/aws/admin.yaml
+
+# A single combined multi-document file
+~/.sbsh/profiles.d/all.yaml
+```
+
+## Contributing Examples
+
+Found a useful profile pattern? We'd love to see it! Consider opening a pull request with:
+
+- Your profile as a new file in the repository's `docs/profiles/` directory (e.g., `my-profile.yaml`)
+- Add the profile to `docs/profiles/profiles.yaml` (the combined file) with a `---` separator
+- Update this README to document the new profile
+- A brief description of the use case
+- Any special requirements or setup instructions
+
+---
+
+Happy profiling! 🚀
+
+
+---
+
+## CI/CD Integration with sbsh
+
+Source: https://sbsh.io/guides/cicd/
+
+# CI/CD Integration with sbsh
+
+sbsh profiles enable **reproducible environments** that work identically in local development and CI/CD pipelines. Define your environment once, use it everywhere — from pre-commit hooks to GitHub Actions, GitLab CI/CD, and Jenkins pipelines.
+
+## Key Benefits for CI/CD
+
+- **Reproducibility**: Same profile works locally and in CI — test what you ship
+- **Debugging**: Failed CI runs create persistent terminals for inspection — no more "works on my machine"
+- **Version Control**: Profiles are checked into your repo — environments as code
+- **Structured Logs**: Complete I/O capture available as CI artifacts — full audit trail
+- **Team Consistency**: Everyone uses the same environment configuration — eliminate setup drift
+- **Inspection**: Reattach to failed CI runs to debug issues interactively
+
+## Local CI/CD Workflows
+
+Use profiles for pre-commit hooks, local testing, and development workflows:
+
+### Pre-commit Hook Example
+
+```yaml
+# ~/.sbsh/profiles.d/ci.yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: test-env
+spec:
+  shell:
+    cwd: "~/project"
+    env:
+      NODE_ENV: "test"
+      CI: "true"
+  stages:
+    onInit:
+      - script: docker-compose up -d
+      - script: npm install
+      - script: npm run test
+```
+
+```bash
+# .git/hooks/pre-commit
+#!/bin/bash
+sbsh -p test-env --name "pre-commit-$(date +%s)"
+```
+
+## GitHub Actions
+
+### Setup
+
+Install sbsh in your GitHub Actions workflow:
+
+```yaml
+- name: Setup sbsh
+  run: |
+    wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+    chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+    sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+```
+
+### Complete Workflow Example
+
+```yaml
+# .github/workflows/test.yml
+name: Tests
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup sbsh
+        run: |
+          wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+          chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+          sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+
+      - name: Create test profile
+        run: |
+          mkdir -p ~/.sbsh
+          mkdir -p ~/.sbsh/profiles.d && cat > ~/.sbsh/profiles.d/ci.yaml <<EOF
+          apiVersion: sbsh/v1beta1
+          kind: TerminalProfile
+          metadata:
+            name: ci-test
+          spec:
+            shell:
+              cwd: "${{ github.workspace }}"
+              env:
+                CI: "true"
+                NODE_ENV: "test"
+            stages:
+              onInit:
+                - script: npm install
+                - script: npm run test
+          EOF
+
+      - name: Run tests
+        run: sbsh -p ci-test --name "ci-${{ github.run_id }}"
+
+      - name: Upload terminal logs
+        if: failure()
+        uses: actions/upload-artifact@v3
+        with:
+          name: terminal-logs-${{ github.run_id }}
+          path: ~/.sbsh/run/terminals/ci-${{ github.run_id }}/*
+          retention-days: 7
+```
+
+### Best Practices for GitHub Actions
+
+- **Use unique terminal names**: Include `github.run_id` or `github.run_number` to avoid conflicts
+- **Upload artifacts on failure**: Capture terminal logs for debugging failed runs
+- **Set retention**: Limit artifact retention to manage storage costs
+- **Use profiles from repo**: Consider checking in profiles to your repository for version control
+- **Reusable workflows**: Create reusable workflows for common test patterns
+
+### Using Profiles from Repository
+
+Instead of creating profiles inline, you can use profiles checked into your repository:
+
+```yaml
+- name: Copy profiles from repository
+  run: |
+    mkdir -p ~/.sbsh
+    mkdir -p ~/.sbsh/profiles.d && cp .github/profiles/ci-test.yaml ~/.sbsh/profiles.d/
+    # Or combine multiple profiles
+    mkdir -p ~/.sbsh/profiles.d && cp .github/profiles/*.yaml ~/.sbsh/profiles.d/
+```
+
+## GitLab CI/CD
+
+### Setup
+
+Install sbsh in your GitLab CI pipeline:
+
+```yaml
+before_script:
+  - |
+    if ! command -v sbsh &> /dev/null; then
+      wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+      chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+      sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+    fi
+```
+
+### Complete Pipeline Example
+
+```yaml
+# .gitlab-ci.yml
+test:
+  image: ubuntu:latest
+  before_script:
+    - apt-get update && apt-get install -y wget procps
+    - |
+      wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+      chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+      sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+  script:
+    - |
+      mkdir -p ~/.sbsh
+      mkdir -p ~/.sbsh/profiles.d && cat > ~/.sbsh/profiles.d/ci.yaml <<EOF
+      apiVersion: sbsh/v1beta1
+      kind: TerminalProfile
+      metadata:
+        name: gitlab-test
+      spec:
+        shell:
+          cwd: "$CI_PROJECT_DIR"
+          env:
+            CI_JOB_ID: "$CI_JOB_ID"
+            CI_PROJECT_NAME: "$CI_PROJECT_NAME"
+        stages:
+          onInit:
+            - script: npm install
+            - script: npm run test
+      EOF
+    - sbsh -p gitlab-test --name "gitlab-$CI_JOB_ID"
+  artifacts:
+    when: always
+    paths:
+      - ~/.sbsh/run/terminals/gitlab-$CI_JOB_ID/*
+    expire_in: 1 week
+```
+
+### Best Practices for GitLab CI/CD
+
+- **Use CI_JOB_ID**: Unique job IDs ensure terminal names don't conflict
+- **Artifacts on always**: Use `when: always` to capture logs even on success (useful for debugging)
+- **Set expiration**: Use `expire_in` to manage artifact storage
+- **Use GitLab variables**: Leverage `$CI_PROJECT_DIR`, `$CI_COMMIT_REF_NAME`, etc. for dynamic configuration
+- **Separate profiles**: Store profiles in `.gitlab/profiles/` directory for organization
+
+### Using Profiles from Repository
+
+```yaml
+test:
+  script:
+    - mkdir -p ~/.sbsh
+    - mkdir -p ~/.sbsh/profiles.d && cp .gitlab/profiles/ci-test.yaml ~/.sbsh/profiles.d/
+    - sbsh -p ci-test --name "gitlab-$CI_JOB_ID"
+```
+
+## Jenkins
+
+### Setup
+
+Install sbsh in your Jenkins pipeline:
+
+```groovy
+sh '''
+  wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+  chmod +x sbsh && sudo mv sbsh /usr/local/bin/
+  sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+'''
+```
+
+### Declarative Pipeline Example
+
+```groovy
+// Jenkinsfile
+pipeline {
+    agent any
+
+    environment {
+        SBSH_VERSION = 'v0.6.0'
+    }
+
+    stages {
+        stage('Setup') {
+            steps {
+                sh '''
+                    wget -O sbsh https://github.com/eminwux/sbsh/releases/download/${SBSH_VERSION}/sbsh-linux-amd64
+                    chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+                    sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+                '''
+            }
+        }
+
+        stage('Create Profile') {
+            steps {
+                sh '''
+                    mkdir -p ~/.sbsh
+                    mkdir -p ~/.sbsh/profiles.d && cat > ~/.sbsh/profiles.d/ci.yaml <<EOF
+                    apiVersion: sbsh/v1beta1
+                    kind: TerminalProfile
+                    metadata:
+                      name: jenkins-test
+                    spec:
+                      shell:
+                        cwd: "${WORKSPACE}"
+                        env:
+                          BUILD_NUMBER: "${BUILD_NUMBER}"
+                          JOB_NAME: "${JOB_NAME}"
+                      stages:
+                        onInit:
+                          - script: npm install
+                          - script: npm run test
+                    EOF
+                '''
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                sh 'sbsh -p jenkins-test --name "jenkins-${BUILD_NUMBER}"'
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: '~/.sbsh/run/terminals/jenkins-*/**', allowEmptyArchive: true
+        }
+        failure {
+            echo 'Tests failed. Check terminal logs in archived artifacts.'
+        }
+    }
+}
+```
+
+### Scripted Pipeline Example
+
+```groovy
+// Jenkinsfile (Scripted)
+node {
+    def buildNumber = env.BUILD_NUMBER
+
+    stage('Setup') {
+        sh '''
+                    wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+                    chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+            sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+        '''
+    }
+
+    stage('Create Profile') {
+        sh """
+            mkdir -p ~/.sbsh
+            mkdir -p ~/.sbsh/profiles.d && cat > ~/.sbsh/profiles.d/ci.yaml <<EOF
+            apiVersion: sbsh/v1beta1
+            kind: TerminalProfile
+            metadata:
+              name: jenkins-test
+            spec:
+              shell:
+                cwd: "\${WORKSPACE}"
+                env:
+                  BUILD_NUMBER: "${buildNumber}"
+                  JOB_NAME: "\${JOB_NAME}"
+              stages:
+                onInit:
+                  - script: npm install
+                  - script: npm run test
+            EOF
+        """
+    }
+
+    stage('Run Tests') {
+        sh "sbsh -p jenkins-test --name jenkins-${buildNumber}"
+    }
+
+    stage('Archive Artifacts') {
+        archiveArtifacts artifacts: "~/.sbsh/run/terminals/jenkins-${buildNumber}/**", allowEmptyArchive: true
+    }
+}
+```
+
+### Best Practices for Jenkins
+
+- **Use BUILD_NUMBER**: Ensure unique terminal names across builds
+- **Archive artifacts**: Use `archiveArtifacts` to preserve terminal logs
+- **Post actions**: Use `post { always { } }` to archive even on failure
+- **Workspace variables**: Use `$WORKSPACE` and other Jenkins environment variables
+- **Version pinning**: Store sbsh version in environment variable for easy updates
+
+### Using Profiles from Repository
+
+```groovy
+stage('Copy Profiles') {
+    steps {
+        sh '''
+            mkdir -p ~/.sbsh
+            mkdir -p ~/.sbsh/profiles.d && cp jenkins/profiles/ci-test.yaml ~/.sbsh/profiles.d/
+        '''
+    }
+}
+```
+
+## Best Practices (All Platforms)
+
+### Profile Management
+
+- **Version control profiles**: Store profiles in your repository (`.github/profiles/`, `.gitlab/profiles/`, `jenkins/profiles/`)
+- **Reuse local profiles**: Same profiles work locally and in CI — test locally first
+- **Profile naming**: Use descriptive names like `ci-test`, `ci-lint`, `ci-build`
+- **Environment variables**: Use CI-specific variables for dynamic configuration
+
+### Terminal Naming
+
+- **Unique names**: Always include unique identifiers (run ID, job ID, build number)
+- **Descriptive names**: Include job type for easier identification: `ci-test-123`, `ci-build-456`
+- **Avoid conflicts**: Never reuse terminal names across concurrent runs
+
+### Artifact Management
+
+- **Upload on failure**: Capture logs when tests fail for debugging
+- **Set retention**: Limit artifact retention to manage storage costs
+- **Include metadata**: Terminal metadata files contain valuable debugging information
+- **Compress if needed**: Consider compressing large artifacts
+
+### Debugging Failed Runs
+
+When a CI run fails, you can:
+
+1. **Download artifacts**: Terminal logs are available in CI artifacts
+2. **Inspect logs**: Check `~/.sbsh/run/terminals/<name>/capture.log` for full I/O
+3. **Check metadata**: Review `meta.json` for terminal state and environment
+4. **Recreate locally**: Use the same profile locally to reproduce issues
+
+### Common Patterns
+
+**Multi-stage builds:**
+
+```yaml
+stages:
+  onInit:
+    - script: docker build -t myapp .
+    - script: docker run -d --name test myapp
+    - script: npm run test
+```
+
+**Environment-specific profiles:**
+
+```yaml
+env:
+  ENVIRONMENT: "production"
+  DATABASE_URL: "${{ secrets.PROD_DATABASE_URL }}"
+```
+
+**Parallel test execution:**
+
+```yaml
+# GitHub Actions
+jobs:
+  test:
+    strategy:
+      matrix:
+        test-suite: [unit, integration, e2e]
+    steps:
+      - run: sbsh -p ci-test-${{ matrix.test-suite }} --name "ci-${{ github.run_id }}-${{ matrix.test-suite }}"
+```
+
+## Troubleshooting
+
+### Profile Not Found
+
+**Problem**: `sbsh` says "profile not found" in CI
+
+**Solutions**:
+
+- Verify profile file path: `~/.sbsh/profiles.d/` by default
+- Check profile name matches exactly (case-sensitive)
+- Ensure profile is created before running `sbsh -p`
+- Use `sb get profiles` to list available profiles
+
+### Terminal Not Starting
+
+**Problem**: Terminal fails to start in CI
+
+**Solutions**:
+
+- Check working directory exists: `cwd` must be valid
+- Verify commands in `onInit` are available in CI environment
+- Check file permissions and paths
+- Review terminal logs in artifacts
+
+### Artifacts Not Uploaded
+
+**Problem**: Terminal logs not available after CI run
+
+**Solutions**:
+
+- Verify artifact paths match terminal name pattern
+- Use `when: always` (GitLab) or `if: always()` (GitHub Actions) to capture on success
+- Check artifact retention settings
+- Ensure terminal completed (check exit codes)
+
+### Environment Variables Not Set
+
+**Problem**: Environment variables not available in terminal
+
+**Solutions**:
+
+- Use CI-specific variable syntax: `${{ github.workspace }}`, `$CI_PROJECT_DIR`, `$WORKSPACE`
+- Check `inheritEnv` setting in profile
+- Verify variable expansion in profile YAML
+- Use absolute paths if variable expansion fails
+
+## See Also
+
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Learn how to create and customize profiles
+
+
+---
+
+## Container Usage with sbsh
+
+Source: https://sbsh.io/guides/container/
+
+# Container Usage with sbsh
+
+sbsh provides official Docker images for running persistent terminals in containerized environments. Use the pre-built images to quickly deploy sbsh in Docker, Kubernetes, or any container orchestration platform.
+
+## Key Benefits for Container Usage
+
+- **Pre-built Images**: Ready-to-use Docker images for multiple architectures
+- **Persistence**: Terminal sessions survive container restarts when volumes are properly configured
+- **Isolation**: Run sbsh in isolated environments without affecting the host system
+- **Portability**: Same image works across different container platforms
+- **CI/CD Integration**: Use containers in CI/CD pipelines for reproducible environments
+
+## Pulling sbsh Images
+
+sbsh images are published on the GitHub Container Registry at `ghcr.io/eminwux/sbsh`. Images are multi-arch manifests supporting `linux/amd64` and `linux/arm64`, tagged with the release version:
+
+```bash
+docker pull ghcr.io/eminwux/sbsh:v0.6.0
+```
+
+Or use the `latest` tag to always pull the most recent release:
+
+```bash
+docker pull ghcr.io/eminwux/sbsh:latest
+```
+
+Docker automatically selects the correct architecture for your host.
+
+## Image Architecture
+
+The sbsh Docker image is built using a multi-stage build process:
+
+### Build Stage
+
+- **Base**: `golang:1.25-bookworm` (builder stage)
+- **Build Process**: Compiles sbsh binary for the target architecture
+- **Build Args**: `VERSION` (plus `TARGETOS` / `TARGETARCH` provided by Docker Buildx)
+
+### Runtime Stage
+
+- **Base**: `debian:bookworm-slim` (minimal Debian image)
+- **Dependencies**: `procps` package (for process management utilities)
+- **Binary**: `/bin/sbsh` and `/bin/sb` (hard-linked)
+- **Default CMD**: `["/bin/sbsh", "terminal"]` (runs terminal only by default; can be overridden to use `CMD ["/bin/sbsh"]` for client+terminal)
+
+### Image Structure
+
+```
+/bin/sbsh          # Main sbsh binary
+/bin/sb            # Hard link to sbsh (client tool)
+```
+
+## Choosing the Right CMD
+
+The sbsh Docker image supports two different CMD options depending on your use case:
+
+### `CMD ["/bin/sbsh"]` - Client + Terminal (Interactive)
+
+Runs a **client attached to a terminal**. This is the default behavior when using `sbsh` interactively:
+
+- **Client**: Manages the terminal and stays attached
+- **Terminal**: Interactive shell session
+- **Use case**: Interactive development, debugging, login shells
+- **Behavior**: You interact directly with the terminal; client stays attached
+
+**Example Dockerfile:**
+
+```dockerfile
+FROM ghcr.io/eminwux/sbsh:v0.6.0
+CMD ["/bin/sbsh"]
+```
+
+**When to use:**
+
+- Interactive containers where you need to attach and detach
+- Login shell scenarios
+- Development environments where you want direct terminal access
+- When you need the client to manage the terminal lifecycle
+
+### `CMD ["/bin/sbsh", "terminal"]` - Terminal Only
+
+Runs **just a terminal** without a client. The client is launched externally when you attach:
+
+- **Client**: Not running initially; launched when you execute `sb attach <name>` from outside
+- **Terminal**: Independent terminal session that runs on its own
+- **Use case**: Background services, automation, CI/CD pipelines
+- **Behavior**: Terminal runs independently; client is created when you attach via `sb attach`
+- **Important**: Always use `--name <name>` with `sbsh terminal` to identify the terminal for later attachment
+
+**Example Dockerfile:**
+
+```dockerfile
+FROM ghcr.io/eminwux/sbsh:v0.6.0
+CMD ["/bin/sbsh", "terminal", "--name", "my-terminal"]
+```
+
+**When to use:**
+
+- Background terminals that need to persist
+- Automation and CI/CD pipelines
+- Services that should run detached
+- When terminals need to survive client restarts
+- When you want to attach to the terminal later from outside the container
+
+**Attaching to the terminal:**
+
+```bash
+# From outside the container (if you have sb installed):
+sb attach my-terminal
+
+# Or from within the container:
+docker exec -it <container> sb attach my-terminal
+```
+
+### Comparison
+
+| Feature           | `CMD ["/bin/sbsh"]`     | `CMD ["/bin/sbsh", "terminal"]`                 |
+| ----------------- | ----------------------- | ----------------------------------------------- |
+| **Client**        | Launched and attached   | Not running initially; launched when you attach |
+| **Terminal**      | Managed by client       | Independent, runs on its own                    |
+| **Use case**      | Interactive development | Background services                             |
+| **Detach**        | Press `Ctrl-]` twice    | No client attached initially                    |
+| **Attach**        | Already attached        | Launch client with `sb attach <name>`           |
+| **Name required** | Optional                | **Required** (use `--name`)                     |
+
+## Basic Usage
+
+### Running sbsh Interactively
+
+Run sbsh with an attached client and terminal:
+
+```bash
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh
+```
+
+**Key Points:**
+
+- `-v ~/.sbsh:/root/.sbsh`: Mounts your local sbsh directory to persist terminals and metadata
+- `-it`: Interactive terminal mode
+- `--rm`: Remove container when it exits (optional)
+- Default user is `root`; adjust paths if using a different user
+
+### Running a Detached Terminal
+
+Launch a terminal that runs independently (no client initially). **Important**: Always use `--name` to identify the terminal:
+
+```bash
+docker run -d \
+  --name my-sbsh-terminal \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh terminal --name my-terminal
+```
+
+The terminal runs independently. A client is not running initially - it will be launched when you attach via `sb attach`.
+
+### Attaching to a Running Terminal
+
+Use the `sb` client to attach to a terminal running in a container:
+
+```bash
+docker exec -it my-sbsh-terminal sb attach my-terminal
+```
+
+Or from the host, if you have `sb` installed locally:
+
+```bash
+sb attach my-terminal
+```
+
+This works because the `~/.sbsh` volume is shared between the container and host.
+
+## Volume Requirements
+
+sbsh requires persistent storage for terminal metadata, sockets, and logs. Mount the `~/.sbsh` directory as a volume:
+
+### Volume Mount
+
+```bash
+-v ~/.sbsh:/root/.sbsh
+```
+
+### What Gets Stored
+
+The `~/.sbsh` directory contains:
+
+- **`~/.sbsh/run/terminals/`**: Terminal metadata and socket files
+- **`~/.sbsh/run/clients/`**: Client metadata
+- **`~/.sbsh/profiles.d/`**: Profile definitions (optional)
+
+### Using Named Volumes
+
+For better Docker management, use named volumes:
+
+```bash
+docker volume create sbsh-data
+
+docker run -it --rm \
+  -v sbsh-data:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh
+```
+
+### Using Bind Mounts
+
+For direct access to files from the host:
+
+```bash
+docker run -it --rm \
+  -v /home/user/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh
+```
+
+## Running sbsh Commands
+
+### Interactive Mode (`sbsh`)
+
+Launch a client with an attached terminal:
+
+```bash
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh -p terraform-prd
+```
+
+### Detached Terminal (`sbsh terminal`)
+
+Create a terminal that runs independently:
+
+```bash
+docker run -d \
+  --name terraform-terminal \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh terminal --name terraform-prd -p terraform-prd
+```
+
+### Client Commands (`sb`)
+
+List terminals, attach, or manage sessions:
+
+```bash
+# List terminals
+docker run --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sb get terminals
+
+# Attach to a terminal
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sb attach my-terminal
+
+# List profiles
+docker run --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sb get profiles
+```
+
+## Using sbsh as a Base Image
+
+You can use the sbsh image as a base for custom Dockerfiles:
+
+### Example 1: Interactive Development Environment (Client + Terminal)
+
+Use `CMD ["/bin/sbsh"]` for interactive development where you want the client attached:
+
+```dockerfile
+FROM ghcr.io/eminwux/sbsh:v0.6.0
+
+# Install additional tools
+RUN apt-get update && apt-get install -y \
+    git \
+    vim \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy custom profiles
+COPY profiles.d/ /root/.sbsh/profiles.d/
+
+# Set working directory
+WORKDIR /workspace
+
+# Run client + terminal (interactive)
+CMD ["/bin/sbsh"]
+```
+
+**Building and Running:**
+
+```bash
+docker build -t my-sbsh-env .
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  -v $(pwd):/workspace \
+  my-sbsh-env
+```
+
+This runs an interactive terminal with an attached client. Press `Ctrl-]` twice to detach.
+
+### Example 2: Background Terminal Service (Terminal Only)
+
+Use `CMD ["/bin/sbsh", "terminal"]` for background terminals that run independently. **Important**: Always specify `--name` to identify the terminal for later attachment:
+
+```dockerfile
+FROM ghcr.io/eminwux/sbsh:v0.6.0
+
+# Install additional tools
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy custom profiles
+COPY profiles.d/ /root/.sbsh/profiles.d/
+
+# Set working directory
+WORKDIR /workspace
+
+# Run terminal only (no client initially)
+# The client will be launched when you attach via sb attach
+CMD ["/bin/sbsh", "terminal", "--name", "background-terminal", "-p", "default"]
+```
+
+**Building and Running:**
+
+```bash
+docker build -t my-sbsh-background .
+docker run -d \
+  --name my-terminal-service \
+  -v ~/.sbsh:/root/.sbsh \
+  my-sbsh-background
+
+# Attach later - this launches a client to connect to the terminal:
+docker exec -it my-terminal-service sb attach background-terminal
+# Or from host (if sb is installed):
+sb attach background-terminal
+```
+
+This runs a terminal that continues independently. The client is not running initially - it's launched when you execute `sb attach background-terminal`, which creates a client to connect to the existing terminal.
+
+## Docker Compose Example
+
+Use Docker Compose for easier management:
+
+```yaml
+version: "3.8"
+
+services:
+  sbsh:
+    image: ghcr.io/eminwux/sbsh:v0.6.0
+    container_name: sbsh
+    volumes:
+      - ~/.sbsh:/root/.sbsh
+      - ./workspace:/workspace
+    stdin_open: true
+    tty: true
+    command: sbsh -p default
+    environment:
+      - TERM=xterm-256color
+```
+
+Run with:
+
+```bash
+docker-compose up
+```
+
+## Multi-Architecture Support
+
+sbsh images are published as multi-arch manifests supporting:
+
+- **linux/amd64**: x86_64 processors (Intel, AMD)
+- **linux/arm64**: ARM64 processors (Apple Silicon, AWS Graviton, etc.)
+
+Docker automatically selects the correct architecture when pulling from the manifest:
+
+```bash
+docker pull ghcr.io/eminwux/sbsh:v0.6.0
+```
+
+### Building Multi-Architecture Images Locally
+
+To build the sbsh image yourself for multiple architectures, use Docker Buildx:
+
+```bash
+docker buildx create --use
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t ghcr.io/eminwux/sbsh:v0.6.0 \
+  --push .
+```
+
+## Docker-in-Docker (DinD)
+
+If you need to run Docker commands inside sbsh containers, you can use Docker-in-Docker:
+
+### Using Docker Socket
+
+```bash
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh
+```
+
+Then install Docker client inside the container or use a profile that includes it.
+
+### Using DinD Container
+
+```bash
+docker run -it --rm \
+  -v ~/.sbsh:/root/.sbsh \
+  --privileged \
+  ghcr.io/eminwux/sbsh:v0.6.0 \
+  sbsh
+```
+
+**Security Note**: Using `--privileged` or mounting the Docker socket grants extensive permissions. Use with caution in production environments.
+
+## Kubernetes Integration
+
+### Deployment Example
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sbsh
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sbsh
+  template:
+    metadata:
+      labels:
+        app: sbsh
+    spec:
+      containers:
+        - name: sbsh
+          image: ghcr.io/eminwux/sbsh:v0.6.0
+          command: ["/bin/sbsh", "terminal", "--name", "k8s-terminal"]
+          volumeMounts:
+            - name: sbsh-data
+              mountPath: /root/.sbsh
+          stdin: true
+          tty: true
+      volumes:
+        - name: sbsh-data
+          persistentVolumeClaim:
+            claimName: sbsh-pvc
+```
+
+### Persistent Volume Claim
+
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sbsh-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+```
+
+## Troubleshooting
+
+### Permission Denied Errors
+
+**Problem**: Cannot write to `~/.sbsh` directory
+
+**Solutions**:
+
+- Check volume mount permissions
+- Ensure directory exists: `mkdir -p ~/.sbsh`
+- Use `--user` flag if running as non-root:
+  ```bash
+  docker run -it --rm \
+    --user $(id -u):$(id -g) \
+    -v ~/.sbsh:/home/user/.sbsh \
+    ghcr.io/eminwux/sbsh:v0.6.0 \
+    sbsh
+  ```
+
+### Terminals Not Persisting
+
+**Problem**: Terminals disappear after container restart
+
+**Solutions**:
+
+- Verify volume mount is correct: `docker inspect <container> | grep Mounts`
+- Check that `~/.sbsh` directory is mounted as a volume
+- Ensure volume is not using `--tmpfs` or ephemeral storage
+- Use named volumes or bind mounts, not temporary filesystems
+
+### Socket Connection Errors
+
+**Problem**: Cannot connect to terminal sockets
+
+**Solutions**:
+
+- Verify sockets are accessible: `ls -la ~/.sbsh/run/terminals/*/socket`
+- Check socket file permissions
+- Ensure volume is shared between containers if using multi-container setup
+- Verify network mode allows Unix socket access
+
+### Profile Not Found
+
+**Problem**: Profile not available in container
+
+**Solutions**:
+
+- Mount profiles directory: `-v ~/.sbsh/profiles.d:/root/.sbsh/profiles.d:ro`
+- Copy profile during image build (if using as base image)
+- Verify profiles directory in container: `/root/.sbsh/profiles.d/`
+- Use `sb get profiles` to list available profiles
+
+### Architecture Mismatch
+
+**Problem**: Image won't run on host architecture
+
+**Solutions**:
+
+- Pull the multi-arch image — Docker selects the correct architecture automatically: `ghcr.io/eminwux/sbsh:v0.6.0`
+- Use `docker manifest inspect ghcr.io/eminwux/sbsh:v0.6.0` to verify the available architectures
+- Verify host architecture: `uname -m`
+
+### Container Exits Immediately
+
+**Problem**: Container starts and immediately exits
+
+**Solutions**:
+
+- Use `-it` flags for interactive mode
+- Check logs: `docker logs <container>`
+- Verify command syntax
+- Ensure CMD is appropriate for your use case
+
+## Best Practices
+
+1. **Use Named Volumes**: For production, use named volumes instead of bind mounts for better portability
+2. **Version Pinning**: Always pin to specific version tags (e.g., `v0.6.0`) instead of `latest`
+3. **Profile Management**: Store profiles in version control and mount them as volumes
+4. **Resource Limits**: Set appropriate CPU and memory limits for containers
+5. **Security**: Avoid using `--privileged` unless absolutely necessary
+6. **Backup**: Regularly backup `~/.sbsh` volumes for important terminal sessions
+7. **Multi-Container**: Use Docker Compose for complex setups with multiple services
+
+## See Also
+
+- [Profiles Documentation](https://sbsh.io/guides/profiles/) - Learn how to create and customize profiles
+- [CI/CD Integration](https://sbsh.io/guides/cicd/) - Using sbsh in CI/CD pipelines
+
+
+---
+
+## sbsh vs screen and tmux
+
+Source: https://sbsh.io/guides/comparison/
+
+# sbsh vs screen and tmux
+
+This document compares sbsh with traditional terminal multiplexers (screen and tmux). While all three provide persistent terminal sessions, they differ in architecture, design goals, and use cases.
+
+**screen** and **tmux** are terminal multiplexers: they manage multiple terminal sessions within a single process, providing window management and session persistence.
+
+**sbsh** treats terminals as independent, managed services with declarative configuration, built-in discovery, and programmatic control. Unlike screen and tmux, sbsh has no central server process—each terminal runs autonomously. sbsh exists to make terminal environments reproducible, shareable, and automatable across teams and CI/CD pipelines.
+
+## Overview
+
+| Aspect                              | screen / tmux                              | sbsh                                            |
+| ----------------------------------- | ------------------------------------------ | ----------------------------------------------- |
+| **Server Architecture**             | Single server process manages all sessions | No central server; each terminal is independent |
+| **Terminal Process**                | Tied to the terminal multiplexer           | Independent, runs separately                    |
+| **Control Model**                   | The multiplexer IS the terminal            | Separate client and terminal                    |
+| **Failure Domain**                  | Shared—server crash affects all sessions   | Isolated—each terminal independent              |
+| **Client Crash**                    | Terminal typically dies with multiplexer   | Terminal continues running                      |
+| **Configuration**                   | Dotfiles (`.screenrc`, `.tmux.conf`)       | Declarative YAML profiles                       |
+| **Discovery**                       | Manual socket management                   | Built-in discovery by name or ID                |
+| **Reattach from Different Machine** | Requires shared socket files / setup       | Built-in discovery, works from anywhere         |
+| **Automation**                      | Limited programmatic access                | RPC API, structured metadata                    |
+| **Multi-Attach**                    | Requires setup                             | Built-in from the start                         |
+
+## Architecture
+
+**screen / tmux:**
+
+- Single server process manages all terminal sessions
+- Sessions are children of the multiplexer process
+- Server process crash can affect all sessions
+- Sessions share the same failure domain
+- Multiplexer crash typically terminates the terminal
+
+**sbsh:**
+
+- No central server or daemon process
+- Each terminal runs as an independent process with its own lightweight client
+- Terminals are self-contained with individual lifecycles, logs, and metadata
+- Complete process isolation: one terminal's failure does not affect others
+- Client crash does not affect the terminal; it continues running independently
+
+### Benefits of No-Server Architecture
+
+- **Isolated failure domains**: If one client crashes, other terminals continue running
+- **True isolation**: Each terminal is a standalone process, not a child of a global daemon
+- **Simpler integration**: Terminals can be created, discovered, or attached to individually
+- **Scalability**: Run hundreds of terminals without a single point of failure
+
+## Configuration and Profiles
+
+**screen / tmux:**
+
+- Configuration via dotfiles (`.screenrc`, `.tmux.conf`)
+- Manual script setup for environments
+- Per-terminal setup requires manual commands
+- Configuration is procedural, not declarative
+
+**sbsh:**
+
+- **Profiles**: Declarative YAML configuration
+- Pre-configured environments (k8s, terraform, docker, etc.)
+- Lifecycle hooks (onInit, postAttach)
+- Version-controlled, shareable across team members
+- Configuration defines desired state, not execution steps
+
+**Example:** With sbsh, a Kubernetes profile automatically sets up context and shows cluster status:
+
+```bash
+sbsh -p k8s-default
+# Automatically runs: kubectl config use-context, shows pods, etc.
+```
+
+With tmux, you'd need custom scripts or manual setup each time.
+
+## Terminal Discovery
+
+**screen / tmux:**
+
+- Manual socket management required
+- List sessions with `screen -list` or `tmux ls`
+- Reattach requires knowing session name or ID
+- Socket files must be accessible for reattachment
+
+```bash
+# Manual socket management
+screen -S myterminal
+screen -list
+screen -r myterminal
+
+# Or find socket files manually
+ls -la /tmp/screen-*/
+```
+
+**sbsh:**
+
+- Built-in discovery by name or ID
+- Structured metadata directory with full session information
+- Discoverable from any machine with access to the run directory
+- No manual socket file management
+
+```bash
+# Built-in discovery by name or ID
+sb get terminals
+sb attach myterminal
+sb attach abc123
+# Works from any machine, no socket management
+```
+
+sbsh maintains a metadata directory (`~/.sbsh/run/terminals/`) with full session information, enabling true session discovery, better observability, and reproducibility across teams.
+
+## Multi-Attach
+
+**screen / tmux:**
+
+- Both support multiple clients attaching to sessions
+- Requires explicit multi-user mode setup (screen)
+- Or careful socket sharing (tmux)
+- Configuration needed for multi-user scenarios
+
+**sbsh:**
+
+- Built-in multi-attach from the start
+- Multiple clients can connect concurrently to the same terminal
+- Designed for collaboration and team workflows
+- No special configuration required
+
+## API and Automation
+
+**screen / tmux:**
+
+- Limited programmatic access
+- Mostly command-line interface
+- Integration requires parsing command output
+- No structured API for automation
+
+**sbsh:**
+
+- **RPC API** for programmatic control
+- Structured metadata and logs in JSON format
+- Designed for automation and CI/CD integration
+- Better integration with monitoring and orchestration tools
+- Terminal state queryable via API
+
+## Logging and Observability
+
+**screen / tmux:**
+
+- Basic logging (if configured)
+- Manual log management
+- Limited metadata about sessions
+- No structured logging format
+
+**sbsh:**
+
+- **Structured logs** for every terminal
+- Complete I/O capture to log files
+- Metadata (status, attachers, lifecycle events) in JSON
+- Built for auditing and debugging
+- Logs stored per-terminal in metadata directory
+
+## When to Use Each
+
+### Use screen / tmux if:
+
+- You need basic terminal persistence
+- You want window/panel management (tmux)
+- You prefer traditional terminal multiplexing workflows
+- Simple use cases are sufficient
+- You're comfortable with existing tools and workflows
+
+### Use sbsh if:
+
+- You work with Kubernetes, Terraform, or infrastructure tools
+- You need terminal discovery across machines
+- You want reproducible environment profiles (Terminal-as-Code)
+- You need API access for automation
+- You want structured logging and metadata
+- Multiple people need to share terminals
+- Terminals must survive client crashes
+- You need isolated failure domains without process dependencies
+- You're running many terminals and need high reliability
+- You want autonomous terminals without a central server dependency
+- You need declarative configuration that can be version-controlled
+
+## Related Tools
+
+**Ansible** manages infrastructure provisioning and configuration, while **sbsh** focuses on developer session reproducibility. Ansible defines and deploys infrastructure state; sbsh defines and manages terminal environments for consistent developer workflows.
+
+## Philosophy
+
+sbsh treats terminals as first-class, independent resources—each with its own lifecycle, configuration, and failure domain. By eliminating the central server model and embracing declarative configuration, sbsh enables reproducible terminal environments that can be version-controlled, shared across teams, and integrated into automated workflows. This design philosophy prioritizes isolation, observability, and automation over traditional multiplexing features.
+
+
+---
+
+## CLI Commands Overview
+
+Source: https://sbsh.io/cli/commands/
+
+# CLI Commands Overview
+
+sbsh provides three main commands through a single binary using hard links (busybox-style):
+
+| Command         | Purpose              | Launches              | Attached      |
+| --------------- | -------------------- | --------------------- | ------------- |
+| `sbsh`          | Interactive terminal | Client + Terminal     | Yes           |
+| `sbsh terminal` | Background terminal  | Terminal only         | No (detached) |
+| `sb`            | Management tool      | Nothing (client only) | N/A           |
+
+All three are the same binary; behavior is determined by the executable name at runtime.
+
+## Command Comparison
+
+### `sbsh` - Interactive Client + Terminal
+
+Launches a client attached to a terminal. Designed for interactive use:
+
+```bash
+sbsh
+sbsh -p profile-name
+```
+
+**Features:**
+
+- Client stays attached
+- Press `Ctrl-]` twice to detach
+- Terminal continues running after detach
+
+### `sbsh terminal` - Terminal Only
+
+Launches a terminal in the background with no attached client:
+
+```bash
+sbsh terminal --name my-terminal
+sbsh terminal --name my-terminal -p profile-name
+```
+
+**Features:**
+
+- Terminal runs independently
+- No client attached initially
+- Attach later with `sb attach <name>`
+- Perfect for automation and background tasks
+
+### `sb` - Management Tool
+
+Pure client tool for managing existing clients and terminals:
+
+```bash
+sb get terminals
+sb get clients
+sb attach <name>
+sb detach
+sb get profiles
+```
+
+**Features:**
+
+- No process spawning
+- Works from any machine with socket access
+- Query and manage existing terminals
+
+## Common Workflows
+
+### Start and Detach
+
+```bash
+# Start interactive terminal
+sbsh -p my-profile
+
+# Detach (press Ctrl-] twice)
+# Terminal keeps running
+
+# Reattach later
+sb attach my-terminal
+```
+
+### Background Terminal
+
+```bash
+# Start background terminal
+sbsh terminal --name background-task -p my-profile
+
+# Attach when needed
+sb attach background-task
+```
+
+### List and Manage
+
+```bash
+# List terminals
+sb get terminals
+
+# List clients
+sb get clients
+
+# List profiles
+sb get profiles
+
+# Get terminal details
+sb get terminal my-terminal
+```
+
+## See Also
+
+- [sbsh Command](https://sbsh.io/cli/sbsh/) - Complete `sbsh` reference
+- [sb Command](https://sbsh.io/cli/sb/) - Complete `sb` reference
+
+
+---
+
+## sbsh Command
+
+Source: https://sbsh.io/cli/sbsh/
+
+# sbsh Command
+
+The `sbsh` command launches a client attached to a terminal. It's designed for interactive use and can be set as your login shell.
+
+## Usage
+
+```bash
+sbsh [flags]
+sbsh terminal [flags] [-- command [args...]]
+```
+
+## Commands
+
+### `sbsh` (default)
+
+Launches a client attached to a terminal:
+
+```bash
+sbsh
+sbsh -p profile-name
+```
+
+**Behavior:**
+
+- Client stays attached to terminal
+- Press `Ctrl-]` twice to detach
+- Terminal continues running after detach
+
+### `sbsh terminal`
+
+Launches a terminal in the background with no attached client:
+
+```bash
+sbsh terminal --name my-terminal
+sbsh terminal --name my-terminal -p profile-name
+```
+
+**Behavior:**
+
+- Terminal runs independently
+- No client attached initially
+- Attach later with `sb attach <name>`
+- **Important**: Always use `--name` to identify the terminal
+
+## Flags
+
+### Persistent Flags
+
+These flags apply to all `sbsh` commands:
+
+- `--run-path <path>`: Optional run path for the client
+- `--config <file>`: Config file (default: `$HOME/.sbsh/config.yaml`). See the [Configuration guide](https://sbsh.io/guides/configuration/) for the `Configuration` document schema.
+- `--profiles-dir <path>`: Directory scanned recursively for `TerminalProfile` YAML documents (default: `$HOME/.sbsh/profiles.d/`)
+
+### Client Flags
+
+- `--id <id>`: Optional ID for the client
+- `--socket <file>`: Optional socket file for the client
+- `--log-file <file>`: Optional log file for the client
+- `--log-level <level>`: Optional log level (debug, info, warn, error)
+- `-d, --detach`: Detach client immediately
+- `--disable-detach`: Disable detach keystroke (`Ctrl-]` twice)
+
+### Terminal Flags
+
+- `--terminal-id <id>`: Optional terminal ID (random if omitted)
+- `--terminal-name <name>`: Optional name for the terminal (must be unique across active terminals — see [Name uniqueness](https://sbsh.io/cli/sbsh/#name-uniqueness))
+- `-p, --terminal-profile <name>`: Profile for the terminal
+- `--terminal-command <cmd>`: Command to run (default: `/bin/bash`)
+- `--terminal-socket <file>`: Optional socket file for the terminal
+- `--terminal-capture-file <file>`: Optional filename for the PTY transcript capture
+- `--terminal-log-file <file>`: Optional filename for the terminal log
+- `--terminal-log-level <level>`: Optional log level for the terminal
+- `--terminal-disable-set-prompt`: Disable setting the prompt
+
+All flags above are terminal-scoped — they configure the embedded terminal that `sbsh` launches. Client-scoped flags (without the `--terminal-` prefix) configure the client process itself.
+
+### `sbsh terminal` Log Output
+
+- `--log-output <file|stdout>`: Where the terminal writes its logs (env: `SBSH_TERM_LOG_OUTPUT`). `file` (default) writes to the per-terminal log file (`--log-file`, or `<runPath>/terminals/<id>/log`). `stdout` writes the same lines to the process's stdout for `docker logs`, `kubectl logs`, systemd, or CI, and creates no log file. Overrides the profile's `spec.logOutput`, and cannot be combined with `--log-file`. See the profile field `spec.logOutput` in the [Profiles guide](https://sbsh.io/guides/profiles/).
+
+## Examples
+
+### Start with Default Profile
+
+```bash
+sbsh
+```
+
+### Start with Profile
+
+```bash
+sbsh -p terraform-prd
+```
+
+### Start Background Terminal
+
+```bash
+sbsh terminal --name my-terminal -p k8s-default
+```
+
+### Start with Custom Command
+
+```bash
+sbsh --terminal-command /bin/zsh
+```
+
+### Start with Detach Flag
+
+```bash
+sbsh -d -p my-profile
+```
+
+## Subcommands
+
+### `sbsh terminal`
+
+Launch a terminal without an attached client. The workload command and its
+arguments are passed positionally after a `--` separator and executed via
+`execve` semantics (no shell re-tokenization), the way `docker run`,
+`kubectl exec`, `runc exec`, `ctr run`, `sudo`, `env`, and `nsenter` all take
+their argv. With no positional argv, the profile default (`/bin/bash`) applies.
+
+```bash
+sbsh terminal [flags] [-- command [args...]]
+sbsh terminal --name my-terminal
+sbsh terminal --name my-terminal -- /bin/zsh
+sbsh terminal -p devprofile -- /bin/sleep 3600
+```
+
+#### Name uniqueness
+
+Terminal names must be unique across active (non-Exited) terminals sharing
+the same run path. A launch that would collide with an existing active
+terminal fails fast with a clear error rather than silently spawning a
+shadow:
+
+```bash
+$ sbsh terminal --name my-terminal &
+$ sbsh terminal --name my-terminal
+Error: terminal name already in use by an active terminal: "my-terminal" (id 7c4f3a02)
+```
+
+The check applies regardless of how the name reached the spec — flag
+(`--name`, `--terminal-name`), stdin (`sbsh terminal -`), or `--file`
+spec. Names from terminals that have exited (or whose owner process is
+gone, reconciled to `Exited` on scan) can be reused immediately; you do
+not need to `sb get terminals --prune` first. Two simultaneous launches
+with the same name can both pass the check and briefly coexist;
+downstream tools (`sb attach`/`detach`/`stop` `<name>`) resolve the
+collision by returning the first match, so the racing loser remains
+addressable by ID.
+
+### `sbsh version`
+
+Show version information:
+
+```bash
+sbsh version
+```
+
+### `sbsh autocomplete`
+
+Generate shell completion:
+
+```bash
+sbsh autocomplete bash
+sbsh autocomplete zsh
+```
+
+## Environment Variables
+
+- `SBSH_PROFILES_DIR`: Path to profiles directory (overrides `--profiles-dir`; default `$HOME/.sbsh/profiles.d/`)
+- `SBSH_ROOT_CLIENT_SOCKET`: Default client socket path
+- `SBSH_CLIENT_ID`, `SBSH_CLIENT_NAME`, `SBSH_CLIENT_SOCKET`: Client identity overrides
+- `SBSH_CLIENT_LOG_FILE`, `SBSH_CLIENT_LOG_LEVEL`: Client logging overrides
+- `SBSH_CLIENT_DETACH`, `SBSH_CLIENT_DISABLE_DETACH_KEYSTROKE`: Client behavior flags
+
+## See Also
+
+- [sb Command](https://sbsh.io/cli/sb/) - Management client
+- [Commands Overview](https://sbsh.io/cli/commands/) - Command comparison
+- [Getting Started](https://sbsh.io/getting-started/) - Basic usage
+
+
+---
+
+## sb Command
+
+Source: https://sbsh.io/cli/sb/
+
+# sb Command
+
+The `sb` command is a pure client tool for managing existing clients and terminals. It doesn't spawn any processes itself—it only connects to existing terminals.
+
+## Usage
+
+```bash
+sb [command] [flags]
+```
+
+## Commands
+
+### `sb attach` (alias: `a`)
+
+Attach to an existing terminal:
+
+```bash
+sb attach <name-or-id>
+sb attach my-terminal
+sb attach abc123
+```
+
+**Flags:**
+
+- `--id <id>`: Terminal ID (mutually exclusive with `--name`)
+- `--name <name>`: Terminal name (mutually exclusive with `--id`)
+- `--socket <file>`: Socket file path
+
+### `sb detach`
+
+Detach from a client:
+
+```bash
+sb detach
+sb detach <name-or-id>
+```
+
+### `sb get`
+
+Query terminals, clients, and profiles:
+
+```bash
+# List terminals
+sb get terminals
+
+# List clients
+sb get clients
+
+# List profiles
+sb get profiles
+
+# Get specific terminal
+sb get terminal <name-or-id>
+
+# Get specific client
+sb get clients <name-or-id>
+
+# Get specific profile
+sb get profile <name>
+```
+
+**Flags:**
+
+- `-a, --all`: Show all terminals/clients including exited ones
+- `-o, --output <format>`: Output format (json, yaml, or human-readable)
+
+### `sb prune`
+
+Prune stale clients and terminals:
+
+```bash
+sb prune terminals
+sb prune clients
+```
+
+A stale client is one that is no longer running. A stale terminal is one whose client is no longer running.
+
+### `sb version`
+
+Show version information:
+
+```bash
+sb version
+```
+
+### `sb autocomplete`
+
+Generate shell completion:
+
+```bash
+sb autocomplete bash
+sb autocomplete zsh
+```
+
+## Persistent Flags
+
+These flags apply to all `sb` commands:
+
+- `--config <file>`: Config file (default: `$HOME/.sbsh/config.yaml`). See the [Configuration guide](https://sbsh.io/guides/configuration/) for the `Configuration` document schema.
+- `-v, --verbose`: Enable verbose logging
+- `--log-level <level>`: Log level (debug, info, warn, error)
+- `--run-path <path>`: Run path directory
+
+## Examples
+
+### List Active Terminals
+
+```bash
+sb get terminals
+```
+
+### Attach to Terminal by Name
+
+```bash
+sb attach my-terminal
+```
+
+### Attach to Terminal by ID
+
+```bash
+sb attach abc123
+```
+
+### List All Terminals (Including Exited)
+
+```bash
+sb get terminals -a
+```
+
+### Get Terminal Details (JSON)
+
+```bash
+sb get terminal my-terminal -o json
+```
+
+### Get Profile Details
+
+```bash
+sb get profile terraform-prd
+```
+
+### Prune Stale Terminals
+
+```bash
+sb prune terminals
+```
+
+### Prune Stale Clients
+
+```bash
+sb prune clients
+```
+
+## Output Formats
+
+### Human-Readable (Default)
+
+```bash
+sb get terminals
+```
+
+### JSON
+
+```bash
+sb get terminals -o json
+```
+
+### YAML
+
+```bash
+sb get terminals -o yaml
+```
+
+## See Also
+
+- [sbsh Command](https://sbsh.io/cli/sbsh/) - Interactive client + terminal
+- [Commands Overview](https://sbsh.io/cli/commands/) - Command comparison
+- [Getting Started](https://sbsh.io/getting-started/) - Basic usage
+
+
+---
+
+## Go library reference
+
+Source: https://sbsh.io/reference/library/
+
+# Go library reference
+
+sbsh ships a small public Go library so external programs can spawn,
+drive, and tear down `Terminal` and `Client` processes without shelling
+out to `sb` / `sbsh` or importing `internal/` packages. This page
+documents the supported surface and its stability promise.
+
+A complete, build-tested example lives at
+[`docs/examples/library-consumer/`](https://github.com/eminwux/sbsh/tree/main/docs/examples/library-consumer).
+
+## Supported packages
+
+The public library lives under [`github.com/eminwux/sbsh/pkg`](https://pkg.go.dev/github.com/eminwux/sbsh/pkg):
+
+| Package                  | Purpose                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pkg/api`                | Declarative document types (`TerminalDoc`, `TerminalSpec`, `ClientDoc`, `TerminalProfileDoc`, …) and RPC payload types (`PingMessage`, `WriteRequest`, `SubscribeRequest`, `StopArgs`, `ActivityArgs`, `ActivityResult`, …). Counterpart of the YAML/JSON manifests.                                                                                               |
+| `pkg/builder`            | Construct a `TerminalSpec` or `ClientDoc` from inline options. `BuildTerminalSpec` is the profile-free lane (`WithCommand`, `WithEnv`, `WithStages`, `WithOnInit`, `WithPostAttach`, `WithPrompt`, `WithEnvInherit`, …); `BuildTerminalSpecFromProfile` is the profile-driven lane that additionally honors `WithProfile` / `WithProfilesDir`. No YAML round-trip. |
+| `pkg/spawn`              | Launch detached `Terminal` and `Client` subprocesses (`NewTerminal`, `NewClient`). Returns `TerminalHandle` / `ClientHandle` with `PID`, `SocketPath`, `WaitReady`, `WaitClose`, `Close`.                                                                                                                                                                          |
+| `pkg/discovery`          | Enumerate live terminals/clients or look them up by ID/Name under a run path (`ScanTerminals`, `FindTerminalByID`, `FindTerminalByName`, `ScanClients`, `FindClientByName`). Load profiles from disk (`LoadProfilesFromDir`, `FindProfileByNameInDir`).                                                                                                            |
+| `pkg/rpcclient/terminal` | JSON-RPC client for the `TerminalController` socket (`Ping`, `Resize`, `Attach`, `Detach`, `Metadata`, `State`, `Stop`, `Write`, `Subscribe`, `Screenshot`, `Activity`).                                                                                                                                                                                           |
+| `pkg/rpcclient/client`   | JSON-RPC client for the `ClientController` socket (`Ping`, `Metadata`, `State`, `Stop`, `Detach`).                                                                                                                                                                                                                                                                 |
+| `pkg/capture`            | Read terminal capture files from disk, with no sbsh process needed: list segments (`Segments`, `NextSeq`), open one as stored or decompressed (`OpenStored`, `Open`), sniff the format (`Sniff`), and decode asciicast (`NewDecoder`, `DecodeAsciicast`, `Replay`). The package comment states the segment-naming and timing contracts.                            |
+| `pkg/errors`             | Curated error sentinels re-exported from `internal/errdefs`. Use `errors.Is` to branch on well-known failure modes without importing internal packages.                                                                                                                                                                                                            |
+
+Nothing under `internal/` is part of the supported surface and
+Go's visibility rules prevent external modules from importing it.
+
+## StateRoot contract
+
+Every operation that touches disk derives its paths from a single
+**run path** (also called StateRoot in kukeon, `--run-path` on the
+CLI). External callers **must** supply this path explicitly — an
+empty run path returns `errors.ErrRunPathRequired`. There is no
+silent fallback to `$HOME/.sbsh`; the point of the parameter is to
+let callers run several isolated sbsh stacks on one host.
+
+Given a run path `R`, the stack writes:
+
+- `R/terminals/<id>/{metadata.json,socket,capture,log}` — one
+  directory per spawned terminal.
+- `R/clients/<id>/{metadata.json,socket,log}` — one directory
+  per spawned client.
+- `R/.sbsh/profiles.d/` — the default profile-lookup directory
+  when `WithProfilesDir` is not set. Override with
+  `WithProfilesDir(myPath)` to point anywhere else.
+
+Library consumers are expected to pass the same run path to every
+pkg call in a given operation, and to pass the child processes a
+matching `--run-path` flag. `pkg/spawn` does this for you via
+`TerminalOptions.ExtraArgs` / `ClientOptions.ExtraArgs`.
+
+## Binary-path contract
+
+`pkg/spawn` deliberately does **not** consult `$PATH`. Callers
+must set `TerminalOptions.BinaryPath` / `ClientOptions.BinaryPath`
+to an absolute path of an `sbsh` or `sb` binary that supports the
+relevant subcommands. This keeps state-root-style isolation from
+being silently broken by whatever happens to be first on the
+system path.
+
+Both binaries are produced by the canonical `make sbsh-sb` target:
+`sbsh` is the real ELF and `sb` is a hard link to it; argv[0]
+selects the subtree. Pass the `sbsh` path to `NewTerminal` and the
+`sb` path to `NewClient`.
+
+## Pre-v1 stability policy
+
+sbsh is pre-v1. The intent of this policy is to give library
+consumers — notably the kukeon integration that drives umbrella
+issue [#118](https://github.com/eminwux/sbsh/issues/118) — enough
+stability to ship without freezing the surface before v1 has been
+validated in anger.
+
+**What will not change between minor releases (0.x → 0.x+1):**
+
+- Wire schema of documents whose `apiVersion` is `sbsh/v1beta1`
+  (`TerminalProfileDoc`, `TerminalDoc`, `ClientDoc`, `ConfigurationDoc`).
+  Existing fields will not be removed, renamed, or re-typed within
+  the v1beta1 apiVersion; new fields may be added.
+- The identity of error sentinels re-exported from `pkg/errors`.
+  `errors.Is` against those names will continue to match errors
+  produced anywhere in sbsh.
+- The shape of exported interfaces in `pkg/api`
+  (`TerminalController`, `ClientController`): method removals and
+  signature-breaking changes will not happen within a minor
+  release.
+
+**What may change between minor releases:**
+
+- Option / `With*` function names and defaults in `pkg/builder` and
+  `pkg/spawn`. Callers should expect churn as the library ergonomics
+  settle.
+- Additions to the curated sentinel set in `pkg/errors`.
+- Additions to exported interfaces in `pkg/api` (new methods) and
+  additions of new request/response payload types.
+
+**What will not change without a deprecation cycle:**
+
+- Removal of any symbol currently documented in `pkg/api`,
+  `pkg/errors`, or any subpackage listed above. Removals will be
+  staged by marking the symbol deprecated in a minor release and
+  removing it no earlier than the next minor release.
+
+v1 will be cut when umbrella issue
+[#118](https://github.com/eminwux/sbsh/issues/118) closes and the
+library surface has shipped at least one downstream integration.
+At v1 the apiVersion advances out of `v1beta1` and the above "may
+change" list collapses into "will not change without a deprecation
+cycle". See the godoc for
+[`pkg/api`](https://pkg.go.dev/github.com/eminwux/sbsh/pkg/api)
+for the authoritative copy of this policy.
+
+## Walkthrough
+
+The steps below mirror
+[`docs/examples/library-consumer/main.go`](https://github.com/eminwux/sbsh/tree/main/docs/examples/library-consumer).
+
+### 1. Build a `TerminalSpec`
+
+`pkg/builder` exposes two entry points. `BuildTerminalSpec` is the
+profile-free lane — it never touches `pkg/discovery`, never resolves
+an implicit `"default"` profile, and rejects `WithProfile` /
+`WithProfilesDir` with `errdefs.ErrInvalidOption` so misuse fails
+loud:
+
+```go
+spec, err := builder.BuildTerminalSpec(ctx, logger, stateRoot,
+    builder.WithName("library-consumer-example"),
+    builder.WithCommand([]string{"/bin/bash", "--norc", "--noprofile"}),
+    builder.WithEnv(map[string]string{"PS1": "example> "}),
+    builder.WithPrompt("example> "),
+    builder.WithOnInit([]api.ExecStep{{Script: "echo init"}}),
+)
+```
+
+Use `BuildTerminalSpecFromProfile` instead when the caller wants a
+YAML profile on disk to provide defaults (empty `WithProfile`
+resolves to `"default"`, missing `"default"` falls back to the
+hardcoded profile). Inline `With*` values override profile values
+on this lane:
+
+```go
+spec, err := builder.BuildTerminalSpecFromProfile(ctx, logger, stateRoot,
+    builder.WithProfilesDir("/etc/sbsh/profiles.d"),
+    builder.WithProfile("dev"),
+    builder.WithName("library-consumer-example"),
+)
+```
+
+`runPath` is required on both lanes; everything else has a sane
+default.
+
+### 2. Spawn the terminal
+
+```go
+term, err := spawn.NewTerminal(ctx, spec, spawn.TerminalOptions{
+    BinaryPath:   sbshPath,
+    ExtraArgs:    []string{"--run-path", stateRoot},
+    Logger:       logger,
+    ReadyTimeout: 15 * time.Second,
+})
+if err := term.WaitReady(ctx); err != nil { /* handle */ }
+```
+
+`WaitReady` blocks until the terminal's control socket accepts a
+Ping. It returns `ErrProcessExited` if the child dies before
+ready, `ErrReadyTimeout` on the internal cap, or `ctx.Err()` on
+cancellation.
+
+### 3. Spawn a client that attaches
+
+```go
+doc, err := builder.BuildClientDoc(ctx, logger, stateRoot,
+    builder.WithClientName("library-consumer-client"),
+    builder.WithClientMode(api.AttachToTerminal),
+    builder.WithClientTerminalSpec(&api.TerminalSpec{Name: spec.Name}),
+    builder.WithClientDetachKeystroke(false),
+)
+
+cli, err := spawn.NewClient(ctx, doc, spawn.ClientOptions{
+    BinaryPath:   sbPath,
+    ExtraArgs:    []string{"--run-path", stateRoot},
+    Logger:       logger,
+    ReadyTimeout: 15 * time.Second,
+})
+if err := cli.WaitReady(ctx); err != nil { /* handle */ }
+```
+
+### 4. Drive the Terminal RPC surface
+
+```go
+trpc := terminalrpc.NewUnix(term.SocketPath(), logger)
+
+// Subscribe BEFORE writing so no output is missed.
+stream, err := trpc.Subscribe(ctx,
+    &api.SubscribeRequest{ClientID: api.ID("library-consumer")},
+    &api.Empty{})
+defer stream.Close()
+
+err = trpc.Write(ctx, &api.WriteRequest{Data: []byte("echo hello\n")})
+// Read bytes off stream.Read(...) with a deadline.
+```
+
+`Subscribe` returns a live `net.Conn` that streams PTY output as raw
+bytes — no ANSI stripping, no line framing. Callers typically set
+a read deadline and scan for a known marker.
+
+### 5. Drive the Client RPC surface
+
+```go
+crpc := clientrpc.NewUnix(cli.SocketPath())
+var state api.ClientStatusMode
+_ = crpc.State(ctx, &state)            // observe lifecycle
+_ = crpc.Stop(ctx, &api.StopArgs{Reason: "done"}) // tear down client
+```
+
+### 6. Close the handles
+
+```go
+defer term.Close(ctx)
+defer cli.Close(ctx)
+```
+
+`Close` is idempotent: it sends a Stop RPC, escalates to SIGTERM
+and then SIGKILL if needed, and returns the process exit error
+(nil on clean exit). When `Stop` has already triggered shutdown
+the deferred `Close` becomes a safety net — expect a non-zero
+exit status to surface here because the child exited in response
+to the Stop signal.
+
+## Client overlays
+
+`pkg/terminal/server.Server`, the facade that serves the terminal RPC
+protocol from an embedding process, can draw overlays on attached
+interactive clients. The concepts and guarantees are in
+[Concepts: client](https://sbsh.io/concepts/client/#client-overlays). The calls
+work once `Serve` has started the terminal; before that they return
+`server.ErrNotStarted`.
+
+```go
+// Who is attached, and which clients opted out.
+for _, c := range srv.Clients() {
+	fmt.Println(c.ID, c.AttachedAt, c.NoOverlays)
+}
+
+// A toast for every client except the one that just attached.
+id, err := srv.ShowToast(ctx,
+	server.Target{All: true, Except: []api.ID{newClient}},
+	server.Toast{
+		Lines:    []string{"another client attached"},
+		Position: server.ToastTopRight,
+		Style:    server.ToastInfo,
+		TTL:      3 * time.Second, // <= 0 keeps it until DismissToast
+	})
+
+// A full-screen notice.
+tk, err := srv.BeginTakeover(ctx, server.Target{All: true},
+	server.TakeoverOptions{Input: server.InputDrop}) // or server.InputPass
+cols, rows := tk.Size() // redraw on <-tk.Resized()
+_ = tk.Write([]byte("\x1b[2J\x1b[H cell is stopping "))
+_ = tk.End() // redraw from the screen model and resume live output
+```
+
+- `Target` selects `All` clients or the IDs in `Only`, minus `Except`.
+  Clients that opted out are never selected, and clients that attach
+  after `BeginTakeover` are not part of that takeover.
+- Toast lines are plain text. Control characters are stripped and each
+  rune takes one column. A client shows one toast at a time: a new
+  toast replaces the previous one. A toast replaced on every client
+  that showed it is forgotten, so `DismissToast` of its ID returns
+  `server.ErrToastNotFound`.
+- `BeginTakeover` returns once every target is held, after at most
+  about 100 ms. It fails with `server.ErrClientBusy` if a target is
+  already in another takeover.
+- `End` restores the screen contents, text styles, cursor position and
+  visibility, and the normal or alternate screen. Frames should leave
+  other terminal modes (scroll regions, character sets, mouse or
+  keypad modes) as they found them.
+- To trigger overlays remotely, register your own RPC with
+  `WithHandlers`.
+
+## See also
+
+- [Architecture: process model](https://sbsh.io/architecture/process-model/) — how
+  Terminal and Client processes relate on the wire.
+- [Concepts: client](https://sbsh.io/concepts/client/) — what a Client is and
+  what `AttachToTerminal` vs `RunNewTerminal` mean.
+- [`pkg/api` godoc](https://pkg.go.dev/github.com/eminwux/sbsh/pkg/api) — authoritative type documentation.
+
+
+---
+
+## Create Your First Profile
+
+Source: https://sbsh.io/tutorials/create-your-first-profile/
+
+# Create Your First Profile
+
+This tutorial walks you through creating your first sbsh profile step by step.
+
+## Prerequisites
+
+- sbsh installed (see [Installation](https://sbsh.io/install/prerequisites/))
+- Basic understanding of YAML syntax
+
+## Step 1: Create Profiles Directory
+
+Create the profiles directory if it doesn't exist:
+
+```bash
+mkdir -p ~/.sbsh/profiles.d
+```
+
+## Step 2: Create a Minimal Profile
+
+Create your first profile as a new file under `~/.sbsh/profiles.d/`, for example `~/.sbsh/profiles.d/my-first-profile.yaml`:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-first-profile
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cmd: /bin/bash
+```
+
+This is the simplest profile possible. It will:
+
+- Start a bash terminal
+- Use default settings
+- Exit when the terminal exits
+
+## Step 3: Test Your Profile
+
+Start a terminal with your profile:
+
+```bash
+sbsh -p my-first-profile
+```
+
+You should see a terminal prompt. Type `exit` to close it.
+
+## Step 4: Add Environment Variables
+
+Enhance your profile with environment variables:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-first-profile
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cmd: /bin/bash
+    env:
+      MY_VAR: "hello world"
+      PROJECT_DIR: "$HOME/projects"
+```
+
+## Step 5: Set Working Directory
+
+Add a working directory:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-first-profile
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cwd: "~"
+    cmd: /bin/bash
+    env:
+      MY_VAR: "hello world"
+```
+
+## Step 6: Add Lifecycle Hooks
+
+Add initialization commands:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-first-profile
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cwd: "~"
+    cmd: /bin/bash
+    env:
+      MY_VAR: "hello world"
+  stages:
+    onInit:
+      - script: echo "Terminal starting..."
+    postAttach:
+      - script: echo "Welcome back!"
+```
+
+## Step 7: Customize the Prompt
+
+Add a custom prompt to identify your profile:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: my-first-profile
+spec:
+  runTarget: local
+  restartPolicy: exit
+  shell:
+    cwd: "~"
+    cmd: /bin/bash
+    env:
+      MY_VAR: "hello world"
+    prompt: '"\[\e[1;34m\]my-profile \[\e[0m\]\u@\h:\w\$ "'
+  stages:
+    onInit:
+      - script: echo "Terminal starting..."
+    postAttach:
+      - script: echo "Welcome back!"
+```
+
+## Step 8: Verify Your Profile
+
+List your profiles to verify:
+
+```bash
+sb get profiles
+```
+
+You should see `my-first-profile` in the list.
+
+## Next Steps
+
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Complete profile reference
+- [Share a Terminal](https://sbsh.io/tutorials/share-a-terminal/) - Share terminals with your team
+- [Environment Isolation](https://sbsh.io/concepts/environment-isolation/) - Control environment inheritance
+
+
+---
+
+## Share a Terminal
+
+Source: https://sbsh.io/tutorials/share-a-terminal/
+
+# Share a Terminal
+
+This tutorial shows you how to share terminals with your team for collaborative debugging and pair programming.
+
+## Prerequisites
+
+- sbsh installed
+- Access to shared filesystem (for cross-machine sharing)
+
+## Step 1: Start a Named Terminal
+
+Start a terminal with a descriptive name:
+
+```bash
+sbsh -p my-profile --terminal-name shared-debug
+```
+
+Or use the short form:
+
+```bash
+sbsh -p my-profile --name shared-debug
+```
+
+The terminal is now running and can be discovered by name.
+
+## Step 2: List Terminals
+
+From another session (or machine), list available terminals:
+
+```bash
+sb get terminals
+```
+
+You should see your `shared-debug` terminal in the list.
+
+## Step 3: Attach from Another Session
+
+Another team member can attach to the same terminal:
+
+```bash
+sb attach shared-debug
+```
+
+Both users now see the same terminal output and can send input.
+
+## Step 4: Multi-Attach Demonstration
+
+Have multiple team members attach:
+
+```bash
+# Team member 1
+sb attach shared-debug
+
+# Team member 2 (from different machine)
+sb attach shared-debug
+
+# Team member 3
+sb attach shared-debug
+```
+
+All three see the same output in real-time.
+
+## Step 5: Detach and Reattach
+
+Detach from the terminal (press `Ctrl-]` twice or run `sb detach`):
+
+```bash
+sb detach
+```
+
+The terminal continues running. Reattach anytime:
+
+```bash
+sb attach shared-debug
+```
+
+## Cross-Machine Sharing
+
+For sharing across machines, ensure all machines have access to the same `~/.sbsh` directory:
+
+### Option 1: Shared Network Filesystem
+
+Mount a shared directory:
+
+```bash
+# Machine 1
+export SBSH_RUN_PATH=/shared/sbsh
+sbsh -p my-profile --name shared-terminal
+
+# Machine 2 (with same mount)
+export SBSH_RUN_PATH=/shared/sbsh
+sb attach shared-terminal
+```
+
+### Option 2: SSH with Shared Home
+
+If machines share the same home directory (e.g., via NFS):
+
+```bash
+# Machine 1
+sbsh -p my-profile --name shared-terminal
+
+# Machine 2 (same user, shared home)
+sb attach shared-terminal
+```
+
+## Use Cases
+
+### Pair Programming
+
+Two developers can work together:
+
+```bash
+# Developer 1 starts terminal
+sbsh -p dev-env --name pair-programming
+
+# Developer 2 attaches
+sb attach pair-programming
+```
+
+### Collaborative Debugging
+
+Multiple team members debug together:
+
+```bash
+# SRE starts debugging terminal
+sbsh -p production --name prod-debug
+
+# Developers attach
+sb attach prod-debug
+```
+
+### Shared Infrastructure Terminals
+
+Team members access shared maintenance terminals:
+
+```bash
+# Start shared terminal
+sbsh -p k8s-maintenance --name k8s-shared
+
+# Team members attach as needed
+sb attach k8s-shared
+```
+
+## Best Practices
+
+1. **Use descriptive names**: `shared-debug` is better than `term1`
+2. **Document shared terminals**: Let your team know which terminals are shared
+3. **Coordinate input**: When multiple people are attached, coordinate who sends input
+4. **Clean up**: Prune old shared terminals regularly
+
+## Related Concepts
+
+- [Multi-Attach](https://sbsh.io/concepts/multi-attach/) - How multi-attach works
+- [Terminals](https://sbsh.io/concepts/terminals/) - Terminal lifecycle
+- [Client](https://sbsh.io/concepts/client/) - Client architecture
+
+
+---
+
+## Automate Terminal Workflows
+
+Source: https://sbsh.io/tutorials/automate-terminal-workflows/
+
+# Automate Terminal Workflows
+
+This tutorial shows you how to automate terminal workflows using sbsh profiles and scripts.
+
+## Prerequisites
+
+- sbsh installed
+- Basic shell scripting knowledge
+
+## Automation Patterns
+
+### Pattern 1: Automated Setup Script
+
+Create a script that sets up a terminal environment:
+
+```bash
+#!/bin/bash
+# setup-dev-env.sh
+
+# Start terminal with profile
+sbsh terminal --name dev-setup -p dev-profile
+
+# Wait for terminal to be ready
+sleep 2
+
+# Attach and run setup commands
+sb attach dev-setup <<EOF
+npm install
+npm run build
+EOF
+```
+
+### Pattern 2: CI/CD Integration
+
+Use sbsh in CI/CD pipelines for reproducible environments:
+
+```yaml
+# .github/workflows/test.yml
+name: Tests
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup sbsh
+        run: |
+          wget -O sbsh https://github.com/eminwux/sbsh/releases/download/v0.6.0/sbsh-linux-amd64
+          chmod +x sbsh && sudo install -m 0755 sbsh /usr/local/bin/sbsh
+          sudo ln -f /usr/local/bin/sbsh /usr/local/bin/sb
+
+      - name: Create test profile
+        run: |
+          mkdir -p ~/.sbsh/profiles.d
+          cat > ~/.sbsh/profiles.d/ci-test.yaml <<PROFILE
+          apiVersion: sbsh/v1beta1
+          kind: TerminalProfile
+          metadata:
+            name: ci-test
+          spec:
+            shell:
+              cwd: "${{ github.workspace }}"
+              env:
+                CI: "true"
+          PROFILE
+
+      - name: Run tests
+        run: sbsh -p ci-test --name "ci-${{ github.run_id }}"
+```
+
+See the [CI/CD Guide](https://sbsh.io/guides/cicd/) for complete examples.
+
+### Pattern 3: Scheduled Tasks
+
+Use systemd timers or cron with sbsh:
+
+```bash
+# /etc/cron.daily/backup
+#!/bin/bash
+sbsh terminal --name daily-backup -p backup-profile
+```
+
+### Pattern 4: Profile-Based Automation
+
+Create profiles that automate common tasks:
+
+```yaml
+apiVersion: sbsh/v1beta1
+kind: TerminalProfile
+metadata:
+  name: auto-deploy
+spec:
+  shell:
+    cwd: "$HOME/projects/myapp"
+    env:
+      DEPLOY_ENV: "production"
+  stages:
+    onInit:
+      - script: git pull
+      - script: npm install
+      - script: npm run build
+      - script: ./deploy.sh
+```
+
+## Scripting Examples
+
+### Wait for Terminal Ready
+
+```bash
+#!/bin/bash
+TERMINAL_NAME="my-terminal"
+
+# Start terminal
+sbsh terminal --name "$TERMINAL_NAME" -p my-profile
+
+# Wait for terminal to be ready
+while ! sb get terminal "$TERMINAL_NAME" > /dev/null 2>&1; do
+  sleep 0.5
+done
+
+echo "Terminal $TERMINAL_NAME is ready"
+```
+
+### Batch Terminal Operations
+
+```bash
+#!/bin/bash
+# Start multiple terminals
+for env in dev staging prod; do
+  sbsh terminal --name "terraform-$env" -p "terraform-$env"
+done
+
+# List all started terminals
+sb get terminals
+```
+
+### Terminal Health Check
+
+```bash
+#!/bin/bash
+# Check terminal status
+TERMINAL_NAME="my-terminal"
+
+STATUS=$(sb get terminal "$TERMINAL_NAME" -o json | jq -r '.status')
+
+if [ "$STATUS" = "Ready" ] || [ "$STATUS" = "Attached" ]; then
+  echo "Terminal is healthy"
+  exit 0
+else
+  echo "Terminal is not healthy: $STATUS"
+  exit 1
+fi
+```
+
+## Integration with Other Tools
+
+### Docker Compose
+
+```yaml
+# docker-compose.yml
+version: "3.8"
+services:
+  sbsh:
+    image: ghcr.io/eminwux/sbsh:v0.6.0
+    volumes:
+      - ~/.sbsh:/root/.sbsh
+    command: sbsh terminal --name automated-task -p my-profile
+```
+
+### Kubernetes Jobs
+
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sbsh-automated-task
+spec:
+  template:
+    spec:
+      containers:
+        - name: sbsh
+          image: ghcr.io/eminwux/sbsh:v0.6.0
+          command:
+            ["/bin/sbsh", "terminal", "--name", "k8s-task", "-p", "my-profile"]
+```
+
+## Best Practices
+
+1. **Use named terminals**: Always use `--name` for automation
+2. **Check terminal status**: Verify terminals are ready before use
+3. **Handle errors**: Check exit codes and terminal states
+4. **Clean up**: Prune old automated terminals
+5. **Log everything**: Use terminal logs for debugging
+
+## Related Documentation
+
+- [CI/CD Guide](https://sbsh.io/guides/cicd/) - Complete CI/CD integration
+- [Container Usage](https://sbsh.io/guides/container/) - Docker and Kubernetes
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Profile configuration
+
+
+---
+
+## FAQ
+
+Source: https://sbsh.io/faq/
+
+# Frequently Asked Questions
+
+Common questions about sbsh and how to use it.
+
+## General
+
+### What is sbsh?
+
+sbsh is a Terminal-as-Code system that provides persistent, replayable, and shareable terminal sessions. It allows you to define terminal environments declaratively using YAML profiles, ensuring consistent setups across team members and CI/CD pipelines.
+
+### How is sbsh different from screen or tmux?
+
+sbsh treats terminals as independent, managed services with declarative configuration, built-in discovery, and programmatic control. Unlike screen and tmux, sbsh has no central server process—each terminal runs autonomously. See the [Comparison Guide](https://sbsh.io/guides/comparison/) for detailed differences.
+
+### Is sbsh production-ready?
+
+sbsh is currently in beta. It's under active development with a focus on correctness, portability, and clear abstractions.
+
+## Installation
+
+### What platforms does sbsh support?
+
+sbsh supports Linux, macOS, and FreeBSD. Both amd64 and arm64 architectures are supported. See the [Installation](https://sbsh.io/install/prerequisites/) section for platform-specific instructions.
+
+### How do I install sbsh on Windows?
+
+Windows support is planned but not yet available. You can use sbsh in WSL (Windows Subsystem for Linux) or Docker containers. See the [Container Usage Guide](https://sbsh.io/guides/container/) for details.
+
+## Usage
+
+### How do I detach from a terminal?
+
+Press `Ctrl-]` twice, or run `sb detach` from within the terminal. The terminal will continue running in the background.
+
+### Can multiple people attach to the same terminal?
+
+Yes! sbsh supports multi-attach by default. Multiple clients can connect to the same terminal concurrently. See [Multi-Attach](https://sbsh.io/concepts/multi-attach/) for details.
+
+### How do I find terminals after disconnecting?
+
+Use `sb get terminals` to list all active terminals. You can attach by name or ID: `sb attach <name>` or `sb attach <id>`.
+
+### What happens if the client crashes?
+
+Terminals are independent processes and continue running even if the client exits. You can reattach with `sb attach <name>`.
+
+## Profiles
+
+### Where are profiles stored?
+
+Profiles are loaded from `~/.sbsh/profiles.d/` by default. The directory is scanned recursively and every `*.yaml` / `*.yml` file is read, so you can organise profiles however you like — one profile per file, grouped into subdirectories, or combined into a single multi-document YAML. You can point sbsh at a different directory with the `SBSH_PROFILES_DIR` environment variable or `--profiles-dir` flag.
+
+### Can I use multiple profile files?
+
+Yes — sbsh scans `~/.sbsh/profiles.d/` recursively and loads every `*.yaml` / `*.yml` file it finds, so you can split profiles across as many files (and subdirectories) as you like. Each file may hold a single profile or multiple documents separated by `---`. See the [Profiles Guide](https://sbsh.io/guides/profiles/) for details.
+
+### How do I create a profile?
+
+See the [Create Your First Profile](https://sbsh.io/tutorials/create-your-first-profile/) tutorial for step-by-step instructions.
+
+## Troubleshooting
+
+### Profile not found
+
+- Check the profile name matches exactly (case-sensitive)
+- Verify `~/.sbsh/profiles.d/` exists and contains at least one `*.yaml` / `*.yml` file
+- Run `sb get profiles` to see available profiles
+- If completion or `sb get profiles` looks empty or short, run `sb validate profiles` — it lists every malformed file, schema-invalid document, and duplicate profile name the loader skipped
+- Check if you're using a custom profiles directory path (`--profiles-dir` or `SBSH_PROFILES_DIR`)
+
+### Terminal not starting
+
+- Check working directory exists: `cwd` must be valid
+- Verify commands in `onInit` are available in the environment
+- Check file permissions and paths
+- Review terminal logs in `~/.sbsh/run/terminals/<name>/`
+
+### Environment variables not working
+
+- If `inheritEnv: false`, make sure variables are in the `env` map
+- Use `$HOME` instead of `~` in env values
+- Quote variable values that contain spaces or special characters
+- Numbers must be strings: `"5000"` not `5000`
+
+## See Also
+
+- [Getting Started](https://sbsh.io/getting-started/) - Installation and basic usage
+- [Concepts](https://sbsh.io/concepts/terminals/) - Understanding sbsh architecture
+- [Profiles Guide](https://sbsh.io/guides/profiles/) - Creating and managing profiles
+- [CLI Reference](https://sbsh.io/cli/commands/) - Complete command documentation
+
