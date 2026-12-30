@@ -2,6 +2,16 @@
 
 {% block extrahead %}
   {{ super() }}
+  <script>
+    // Material stores array indexes. Reset the former blue palette before
+    // Material restores it so returning visitors also see the new default.
+    {
+      const savedPalette = __md_get("__palette");
+      if (savedPalette?.color?.primary === "blue" && savedPalette.color.accent === "blue") {
+        __md_set("__palette", null);
+      }
+    }
+  </script>
   {% if page and page.meta and page.meta.template == "home.html" %}
     {% set image = config.site_url ~ "assets/images/sbsh-social.png" %}
     {% set image_alt = "The terminal keeps running. A railway signal diagram shows a live sbsh terminal and two client connections." %}

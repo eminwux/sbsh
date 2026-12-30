@@ -1,13 +1,13 @@
 .sbsh-landing {
-  --night: #11191b;
-  --panel: #1a2426;
-  --well: #101719;
-  --text: #f3eee2;
-  --muted: #b3c0bc;
-  --amber: #efb972;
-  --signal: #a9e2ac;
-  --cyan: #9cdbdf;
-  --line: #394648;
+  --night: var(--sbsh-night);
+  --panel: var(--sbsh-panel);
+  --well: var(--sbsh-well);
+  --text: var(--sbsh-text);
+  --muted: var(--sbsh-muted);
+  --amber: var(--sbsh-amber);
+  --signal: var(--sbsh-signal);
+  --cyan: var(--sbsh-cyan);
+  --line: var(--sbsh-line);
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: var(--night);
   color: var(--text);
@@ -372,7 +372,7 @@
 .sbsh-landing .panel-plate a:hover { text-decoration: underline; }
 
 .sbsh-landing .landing-content {
-  --section-background: #151e20;
+  --section-background: var(--sbsh-content);
   --section-rail: #9d835e;
   background: var(--section-background);
 }
