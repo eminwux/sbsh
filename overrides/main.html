@@ -43,5 +43,21 @@
         "author": {"@type": "Person", "name": "Emiliano Spinella", "alternateName": "eminwux", "url": "https://eminwux.com"}
       } | tojson(indent=2) }}
     </script>
+    <script type="application/ld+json">{{ {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": config.site_name,
+      "url": config.site_url,
+      "description": page.meta.description
+    } | tojson }}</script>
+  {% elif page and page.canonical_url %}
+    <script type="application/ld+json">{{ {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": page.title | striptags,
+      "url": page.canonical_url,
+      "description": page.meta.description or config.site_description,
+      "isPartOf": {"@type": "WebSite", "url": config.site_url, "name": config.site_name}
+    } | tojson }}</script>
   {% endif %}
 {% endblock %}
