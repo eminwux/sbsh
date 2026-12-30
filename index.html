@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Terminal-as-Code for reproducible, persistent and shareable shell environments">
+        <meta name="description" content="Define reproducible shell environments in YAML with sbsh. Start a persistent terminal, disconnect, and reattach or share the same shell on Linux, macOS, or FreeBSD.">
       
       
         <meta name="author" content="Emiliano Spinella (eminwux)">
@@ -22,15 +22,14 @@
         
       
       
-      <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <link rel="icon" href="assets/images/sbsh-mark.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
-      
-        <title>sbsh</title>
-      
+  <title>sbsh · Persistent terminal sessions, defined in YAML</title>
+
     
-    
+  
       <link rel="stylesheet" href="assets/stylesheets/main.57a0d79d.min.css">
       
         
@@ -40,20 +39,16 @@
 
 
     
+  <link rel="stylesheet" href="assets/stylesheets/landing.css">
+
     
       
     
     
-      
-        
-        
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
-      
     
+      <link rel="stylesheet" href="assets/stylesheets/palette.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
   
@@ -62,13 +57,69 @@
   
   
 
-<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-NEXJDHW96D"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-NEXJDHW96D",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-NEXJDHW96D",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-NEXJDHW96D"),document.addEventListener("DOMContentLoaded",function(){document.forms.search&&document.forms.search.query.addEventListener("blur",function(){this.value&&e("event","search",{search_term:this.value})});document$.subscribe(function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)}),t.hidden=!1}),location$.subscribe(function(t){e("config","G-NEXJDHW96D",{page_path:t.pathname})})});var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-NEXJDHW96D",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
   
     <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
   
 
     
     
+  
+  
+  <script>
+    // Material stores array indexes. Reset the former blue palette before
+    // Material restores it so returning visitors also see the new default.
+    {
+      const savedPalette = __md_get("__palette");
+      if (savedPalette?.color?.primary === "blue" && savedPalette.color.accent === "blue") {
+        __md_set("__palette", null);
+      }
+    }
+  </script>
+  
+    
+    
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="sbsh">
+    <meta property="og:title" content="sbsh · Persistent terminal sessions, defined in YAML">
+    <meta property="og:description" content="Define reproducible shell environments in YAML with sbsh. Start a persistent terminal, disconnect, and reattach or share the same shell on Linux, macOS, or FreeBSD.">
+    <meta property="og:url" content="https://sbsh.io/">
+    <meta property="og:image" content="https://sbsh.io/assets/images/sbsh-social.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The terminal keeps running. A railway signal diagram shows a live sbsh terminal and two client connections.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="sbsh · Persistent terminal sessions, defined in YAML">
+    <meta name="twitter:description" content="Define reproducible shell environments in YAML with sbsh. Start a persistent terminal, disconnect, and reattach or share the same shell on Linux, macOS, or FreeBSD.">
+    <meta name="twitter:image" content="https://sbsh.io/assets/images/sbsh-social.png">
+    <meta name="twitter:image:alt" content="The terminal keeps running. A railway signal diagram shows a live sbsh terminal and two client connections.">
+    <script type="application/ld+json">
+      {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "author": {
+    "@type": "Person",
+    "alternateName": "eminwux",
+    "name": "Emiliano Spinella",
+    "url": "https://eminwux.com"
+  },
+  "codeRepository": "https://github.com/eminwux/sbsh",
+  "description": "Define reproducible shell environments in YAML with sbsh. Start a persistent terminal, disconnect, and reattach or share the same shell on Linux, macOS, or FreeBSD.",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "name": "sbsh",
+  "programmingLanguage": "Go",
+  "runtimePlatform": [
+    "Linux",
+    "macOS",
+    "FreeBSD"
+  ],
+  "url": "https://sbsh.io/"
+}
+    </script>
+  
+
+  <meta name="theme-color" content="#11191b">
+
   </head>
   
   
@@ -79,18 +130,13 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue">
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
     <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
     <label class="md-overlay" for="__drawer"></label>
     <div data-md-component="skip">
-      
-        
-        <a href="#sbsh-terminal-as-code" class="md-skip">
-          Skip to content
-        </a>
       
     </div>
     <div data-md-component="announce">
@@ -102,2074 +148,303 @@
       </div>
     
     
-      
+  <div data-md-component="header" hidden></div>
 
-<header class="md-header" data-md-component="header">
-  <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="." title="sbsh" class="md-header__button md-logo" aria-label="sbsh" data-md-component="logo">
-      
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
-
-    </a>
-    <label class="md-header__button md-icon" for="__drawer">
-      
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
-    </label>
-    <div class="md-header__title" data-md-component="header-title">
-      <div class="md-header__ellipsis">
-        <div class="md-header__topic">
-          <span class="md-ellipsis">
-            sbsh
-          </span>
-        </div>
-        <div class="md-header__topic" data-md-component="header-topic">
-          <span class="md-ellipsis">
-            
-              Home
-            
-          </span>
-        </div>
-      </div>
-    </div>
-    
-      
-        <form class="md-header__option" data-md-component="palette">
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
-    
-      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
-      </label>
-    
-  
-    
-    
-    
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
-    
-      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
-      </label>
-    
-  
-</form>
-      
-    
-    
-      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
-    
-    
-    
-      
-      
-        <label class="md-header__button md-icon" for="__search">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        </label>
-        <div class="md-search" data-md-component="search" role="dialog">
-  <label class="md-search__overlay" for="__search"></label>
-  <div class="md-search__inner" role="search">
-    <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
-      <label class="md-search__icon md-icon" for="__search">
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
-        
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
-      </label>
-      <nav class="md-search__options" aria-label="Search">
-        
-        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
-          
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-        </button>
-      </nav>
-      
-        <div class="md-search__suggest" data-md-component="search-suggest"></div>
-      
-    </form>
-    <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
-        <div class="md-search-result" data-md-component="search-result">
-          <div class="md-search-result__meta">
-            Initializing search
-          </div>
-          <ol class="md-search-result__list" role="presentation"></ol>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-      
-    
-    
-      <div class="md-header__source">
-        <a href="https://github.com/eminwux/sbsh" title="Go to repository" class="md-source" data-md-component="source">
-  <div class="md-source__icon md-icon">
-    
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
-  </div>
-  <div class="md-source__repository">
-    eminwux/sbsh
-  </div>
-</a>
-      </div>
-    
-  </nav>
-  
-</header>
-    
     <div class="md-container" data-md-component="container">
       
-      
-        
-          
-            
-<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
-  <div class="md-grid">
-    <ul class="md-tabs__list">
-      
-        
-  
-  
-  
-    
-  
-  
-    <li class="md-tabs__item md-tabs__item--active">
-      <a href="." class="md-tabs__link">
-        
-  
-  
-    
-  
-  Home
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="getting-started/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  Getting Started
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="install/prerequisites/" class="md-tabs__link">
-          
-  
-  
-  Installation
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="concepts/terminals/" class="md-tabs__link">
-          
-  
-  
-  Concepts
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="architecture/overview/" class="md-tabs__link">
-          
-  
-  
-  Architecture
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="guides/profiles/" class="md-tabs__link">
-          
-  
-  
-  Guides
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="cli/commands/" class="md-tabs__link">
-          
-  
-  
-  CLI Reference
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="reference/library/" class="md-tabs__link">
-          
-  
-  
-  Library Reference
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    
-    
-      <li class="md-tabs__item">
-        <a href="tutorials/create-your-first-profile/" class="md-tabs__link">
-          
-  
-  
-  Tutorials
-
-        </a>
-      </li>
-    
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="faq/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  FAQ
-
-      </a>
-    </li>
-  
-
-      
-    </ul>
-  </div>
-</nav>
-          
-        
       
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
           
-            
-              
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-
-  
-
-
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
-  <label class="md-nav__title" for="__drawer">
-    <a href="." title="sbsh" class="md-nav__button md-logo" aria-label="sbsh" data-md-component="logo">
-      
-  
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
-
-    </a>
-    sbsh
-  </label>
-  
-    <div class="md-nav__source">
-      <a href="https://github.com/eminwux/sbsh" title="Go to repository" class="md-source" data-md-component="source">
-  <div class="md-source__icon md-icon">
-    
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
-  </div>
-  <div class="md-source__repository">
-    eminwux/sbsh
-  </div>
-</a>
+          
+  <div class="sbsh-landing md-content no-copy" data-md-component="content">
+    <a class="landing-skip" href="#landing-title">Skip to content</a>
+    <header class="landing-header">
+      <div class="landing-width">
+        <a class="landing-brand" href="." aria-label="sbsh home">
+          <img src="assets/images/sbsh-mark.svg" width="34" height="34" alt="">
+          <span>sbsh<span class="brand-cursor" aria-hidden="true">_</span></span>
+        </a>
+        <nav aria-label="Site">
+          <a href="#how-it-works">How it works</a>
+          <a href="getting-started/">Docs <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
+    </header>
+    <section class="landing-hero" aria-labelledby="landing-title">
+  <div class="landing-width hero-grid">
+    <div class="hero-copy">
+      <p class="landing-label"><span class="label-line"></span> Terminal-as-Code</p>
+      <h1 id="landing-title" tabindex="-1">The terminal<br> keeps <em>running.</em></h1>
+      <p class="hero-lead">Define your shell in YAML. Disconnect mid-command, reconnect to the same terminal, or attach a second client to work together.</p>
+      <div class="hero-install">
+        <div class="install-line">
+          <span class="install-prompt" aria-hidden="true">$</span>
+          <code id="hero-installer">curl -fsSL https://sbsh.io/install.sh | bash</code>
+          <button type="button" data-sbsh-copy="#hero-installer" data-install-location="hero" aria-label="Copy installation command" hidden>Copy</button>
+        </div>
+        <p class="platforms">Linux · macOS · FreeBSD <span>amd64 / arm64</span></p>
+        <p class="requirements">Bash, curl and a writable install directory or sudo. <a href="install/prerequisites/">Requirements</a></p>
+      </div>
+      <div class="landing-actions">
+        <a class="landing-button primary-button" href="getting-started/" data-sbsh-docs="hero">Read the docs <span aria-hidden="true">→</span></a>
+        <a class="landing-button secondary-button" href="https://github.com/eminwux/sbsh" target="_blank" rel="noopener noreferrer" aria-label="Star sbsh on GitHub, opens in a new tab" data-sbsh-star>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.7 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.7 6.6-.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          Star on GitHub
+        </a>
+      </div>
     </div>
-  
-  <ul class="md-nav__list" data-md-scrollfix>
-    
-      
-      
-  
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Home
-  
+    <figure class="signal-panel" aria-labelledby="demo-title" data-demo data-client-a="true" data-client-b="false">
+      <div class="panel-heading">
+        <span class="panel-rivet" aria-hidden="true"></span>
+        <figcaption id="demo-title">Terminal signal panel</figcaption>
+        <span class="panel-live"><i aria-hidden="true"></i> PTY live</span>
+        <span class="panel-rivet" aria-hidden="true"></span>
+      </div>
+      <div class="panel-diagram">
+        <svg class="track-diagram" viewBox="0 0 560 218" aria-hidden="true">
+          <defs>
+            <pattern id="signal-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#293538" stroke-width="1"/></pattern>
+          </defs>
+          <rect width="560" height="218" fill="url(#signal-grid)"/>
+          <path class="rail-end" d="M27 101v26m506-26v26"/>
+          <path class="main-rail-underlay" d="M34 114h492"/>
+          <path class="main-rail" d="M34 114h492"/>
+          <path class="rail-ties" d="M52 105h453"/>
+          <path class="rail-ties" d="M52 123h453"/>
+          <path class="branch-underlay" d="M91 114h66l55-55h77m-6 55h46l55 55h85"/>
+          <path class="rail-a" d="M91 114h66l55-55h77"/>
+          <path class="rail-b" d="M283 114h46l55 55h85"/>
+          <g class="rail-junction"><circle cx="157" cy="114" r="5"/><circle cx="329" cy="114" r="5"/></g>
+          <g class="signal-a"><circle cx="289" cy="59" r="9"/><circle cx="289" cy="59" r="3"/></g>
+          <g class="signal-b"><circle cx="469" cy="169" r="9"/><circle cx="469" cy="169" r="3"/></g>
+          <circle class="track-lamp" cx="504" cy="114" r="5"/>
+        </svg>
+        <div class="diagram-label diagram-terminal"><strong>signal-yard</strong><span>TERMINAL PROCESS</span></div>
+        <div class="diagram-label diagram-client-a"><strong>CLIENT A</strong><span data-status-a>Attached</span></div>
+        <div class="diagram-label diagram-client-b"><strong>CLIENT B</strong><span data-status-b>Standby</span></div>
+      </div>
+      <div class="panel-console">
+        <div class="console-heading"><span data-demo-view>Client A · local shell</span><span>SIMULATION</span></div>
+        <pre><code data-demo-output>$ sbsh --terminal-name signal-yard
+To detach, press ^] twice
+(sbsh-8c42fa19) demo@host:~$</code></pre>
+      </div>
+      <div class="panel-controls" data-demo-controls hidden>
+        <div class="panel-steps" role="group" aria-label="Terminal lifecycle">
+          <button type="button" data-demo-step="0" data-sbsh-demo="start" aria-pressed="true">Start</button>
+          <button type="button" data-demo-step="1" data-sbsh-demo="run" aria-pressed="false">Run</button>
+          <button type="button" data-demo-step="2" data-sbsh-demo="detach" aria-pressed="false">Detach</button>
+          <button type="button" data-demo-step="3" data-sbsh-demo="continue" aria-pressed="false">Keep running</button>
+          <button type="button" data-demo-step="4" data-sbsh-demo="reattach" aria-pressed="false">Reattach</button>
+          <button type="button" data-demo-step="5" data-sbsh-demo="multi_attach" aria-pressed="false">Share</button>
+        </div>
+        <div class="panel-playback" role="group" aria-label="Demo playback">
+          <button type="button" data-demo-play>Pause</button>
+          <button type="button" data-demo-replay data-sbsh-demo="replay">Replay <span aria-hidden="true">↻</span></button>
+        </div>
+      </div>
+      <div class="panel-plate">
+        <p data-demo-caption>Clients can leave or join while the terminal keeps running.</p>
+        <a href="https://eminwux.com" rel="author" data-sbsh-author="hero">built by @eminwux</a>
+      </div>
+      <p class="landing-visually-hidden" data-demo-announcement role="status"></p>
+    </figure>
+  </div>
+</section>
 
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="." class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Home
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#why-sbsh" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why sbsh
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-features" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Features
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Key Features">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#declarative-profiles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Declarative Profiles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#persistent-terminals" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Persistent Terminals
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#multi-attach-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-Attach Support
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#clean-architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Clean Architecture
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Start
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#philosophy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Philosophy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#community" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Community
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        License
-      
-    </span>
-  </a>
-  
-</li>
-      
+<div class="landing-content">
+  <section class="landing-width landing-section intro-section" id="how-it-works" aria-labelledby="what-is-sbsh">
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> How it works</p>
+      <h2 id="what-is-sbsh">One terminal. Many ways back in.</h2>
+      <p>sbsh makes a shell environment something you can keep in Git and run on demand. If you already use SSH, Bash, tmux or GNU Screen, the idea is familiar. The shell keeps its own lifetime, and you connect to it when you need it.</p>
+    </div>
+    <div class="lifecycle-line">
+      <div>
+        <h3>Profile</h3>
+        <p>A <a href="concepts/profiles/">YAML profile</a> declares what starts, where it starts, and which environment and hooks it uses.</p>
+      </div>
+      <div>
+        <h3>Terminal</h3>
+        <p>The <a href="concepts/terminals/">terminal process</a> owns the pseudo-terminal (PTY) and runs your shell or command on the host.</p>
+      </div>
+      <div>
+        <h3>Client</h3>
+        <p>A <a href="concepts/client/">client</a> carries input and output. Zero, one, or several clients can be connected to a running terminal.</p>
+      </div>
+    </div>
+  </section>
+  <section class="landing-width landing-section profile-section" id="profiles" aria-labelledby="define-terminal">
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> Declarative profiles</p>
+      <h2 id="define-terminal">Put your shell in version control.</h2>
+      <p>Define your terminal in YAML. Choose the startup command, working directory and environment. Give each profile a prompt you can recognize at a glance.</p>
+      <p>Save a profile under <code>~/.sbsh/profiles.d/</code> and make sure its working directory exists. <code>onInit</code> and <code>postAttach</code> send commands into the live terminal at startup and on attach, respectively.</p>
+      <p><a href="tutorials/create-your-first-profile/">Create your first profile →</a></p>
+    </div>
+    <div class="profile-board" data-profiles>
+      <div class="profile-selector" role="group" aria-label="Example environments" data-profile-controls hidden>
+        <button type="button" data-profile-choice="dev" aria-controls="profile-dev" aria-pressed="true">Development</button>
+        <button type="button" data-profile-choice="staging" aria-controls="profile-staging" aria-pressed="false">Staging</button>
+        <button type="button" data-profile-choice="prod" aria-controls="profile-prod" aria-pressed="false">Production</button>
+      </div>
+      <div class="profile-example" id="profile-dev" data-profile="dev">
+        <div class="example-file">dev.yaml</div>
+        <pre><code><span>apiVersion:</span> sbsh/v1beta1
+<span>kind:</span> TerminalProfile
+<span>metadata:</span>
+  <span>name:</span> dev
+<span>spec:</span>
+  <span>shell:</span>
+    <span>cwd:</span> ~/work/dev
+    <span>cmd:</span> /bin/bash
+    <span>cmdArgs:</span> [--noprofile, --norc]
+    <span>env:</span>
+      <span>APP_ENV:</span> dev
+    <span>prompt:</span> '"[dev] \w\$ "'
+  <span>stages:</span>
+    <span>onInit:</span>
+      - <span>script:</span> echo "Development shell"</code></pre>
+        <div class="example-result"><pre><code>$ sbsh -p dev
+[dev] ~/work/dev$ echo "Development shell"
+Development shell
+[dev] ~/work/dev$</code></pre></div>
+      </div>
+      <div class="profile-example" id="profile-staging" data-profile="staging" hidden>
+        <div class="example-file">staging.yaml</div>
+        <pre><code><span>apiVersion:</span> sbsh/v1beta1
+<span>kind:</span> TerminalProfile
+<span>metadata:</span>
+  <span>name:</span> staging
+<span>spec:</span>
+  <span>shell:</span>
+    <span>cwd:</span> ~/work/staging
+    <span>cmd:</span> /bin/bash
+    <span>cmdArgs:</span> [--noprofile, --norc]
+    <span>env:</span>
+      <span>APP_ENV:</span> staging
+    <span>prompt:</span> '"[staging] \w\$ "'
+  <span>stages:</span>
+    <span>postAttach:</span>
+      - <span>script:</span> echo "Check staging context"</code></pre>
+        <div class="example-result"><pre><code>$ sbsh -p staging
+[staging] ~/work/staging$ echo "Check staging context"
+Check staging context
+[staging] ~/work/staging$</code></pre></div>
+      </div>
+      <div class="profile-example" id="profile-prod" data-profile="prod" hidden>
+        <div class="example-file">production.yaml</div>
+        <pre><code><span>apiVersion:</span> sbsh/v1beta1
+<span>kind:</span> TerminalProfile
+<span>metadata:</span>
+  <span>name:</span> prod
+<span>spec:</span>
+  <span>shell:</span>
+    <span>cwd:</span> ~/work/prod
+    <span>cmd:</span> /bin/bash
+    <span>cmdArgs:</span> [--noprofile, --norc, -i]
+    <span>env:</span>
+      <span>APP_ENV:</span> production
+    <span>prompt:</span> '"[prod] \w\$ "'
+  <span>stages:</span>
+    <span>onInit:</span>
+      - <span>script:</span> echo "Production context"</code></pre>
+        <div class="example-result"><pre><code>$ sbsh -p prod
+[prod] ~/work/prod$ echo "Production context"
+Production context
+[prod] ~/work/prod$</code></pre></div>
+      </div>
+    </div>
+  </section>
+  <section class="landing-band" aria-labelledby="persistence">
+    <div class="landing-width landing-section persistence-grid">
+      <div class="section-intro">
+        <p class="landing-label"><span class="label-line"></span> Persistence &amp; multi-attach</p>
+        <h2 id="persistence">Leave the session. Come back to the work.</h2>
+        <p>Press <kbd>Ctrl</kbd>+<kbd>]</kbd> twice to detach. If your SSH connection drops, log back into the terminal host, find the session and attach again. The live shell and its foreground command can keep running as long as the host and terminal process stay up.</p>
+        <p><a href="concepts/terminals/">Read about terminal lifecycle →</a></p>
+      </div>
+      <div class="sharing-example">
+        <div class="example-file"><span class="small-lamp" aria-hidden="true"></span> Same host · same terminal</div>
+        <pre><code><span># Client A reconnects.</span>
+sb get terminals
+sb attach signal-yard&#10;
+<span># Client B joins from another shell.</span>
+sb attach signal-yard</code></pre>
+        <div class="sharing-copy">
+          <h3>Share a running terminal</h3>
+          <p>Attach twice to pair or debug together. Both clients see the same output and can type into the shell. Access depends on the host’s Unix socket and filesystem permissions. Coordinate who types, since input goes to the same PTY.</p>
+          <p><a href="concepts/multi-attach/">Read the multi-attach guide →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="landing-width landing-section workflows-section" aria-labelledby="workflows">
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> Workflows</p>
+      <h2 id="workflows">Put it to work.</h2>
+      <p>Start with the shell you already use. Give recurring work a profile or a terminal you can come back to.</p>
+    </div>
+    <ul class="workflow-list">
+      <li><a href="guides/profiles/#4-terraform-prd-terraform-production-workspace"><strong>Terraform</strong><span>Set workspace variables and prepare the working directory.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="guides/profiles/#3-k8s-default-kubernetes-development-terminal"><strong>Kubernetes</strong><span>Give cluster administration its own context and prompt.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="architecture/process-model/"><strong>SSH &amp; jump hosts</strong><span>Run sbsh on the host you return to after an SSH disconnect.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="concepts/terminals/"><strong>Long-running commands</strong><span>Leave a build or log tail running while you step away.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="tutorials/share-a-terminal/"><strong>Pair programming</strong><span>Open two clients on the same permitted terminal.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="tutorials/create-your-first-profile/"><strong>Development</strong><span>Check in the startup routine and reuse it across checkouts.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="guides/cicd/"><strong>Automation &amp; CI/CD</strong><span>Use profiles and the CLI in scripted terminal workflows.</span><b aria-hidden="true">→</b></a></li>
+      <li><a href="concepts/multi-attach/#output-flow-control"><strong>AI coding agents</strong><span>Run a terminal-based agent as a command and observe its terminal output.</span><b aria-hidden="true">→</b></a></li>
     </ul>
-  
-</nav>
-      
-    </li>
-  
+  </section>
+  <section class="landing-width landing-section details-grid" aria-label="How sbsh fits your toolchain">
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> Terminal tools</p>
+      <h2>sbsh, tmux and GNU Screen</h2>
+      <p>All three let you detach and return to a session. tmux and GNU Screen are multiplexer choices when you want to organize work in windows or panes. Choose sbsh when you want reusable YAML profiles, per-terminal lifecycle hooks and independently discoverable terminal processes.</p>
+      <p><a href="guides/comparison/">Read the comparison guide →</a></p>
+    </div>
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> Unix architecture</p>
+      <h2>One binary, two commands.</h2>
+      <p>The installer puts down one Go executable and a hard link. Use <code>sbsh</code> to launch a terminal and <code>sb</code> to discover, attach to or manage terminals and clients. Each terminal owns its PTY and serves clients over a Unix-domain socket. There’s no central daemon managing every terminal.</p>
+      <p><a href="architecture/overview/">Explore the architecture →</a></p>
+    </div>
+  </section>
+</div>
+
+<section class="landing-start" id="quick-start" aria-labelledby="start-title">
+  <div class="landing-width landing-section start-grid">
+    <div class="section-intro">
+      <p class="landing-label"><span class="label-line"></span> Quick start</p>
+      <h2 id="start-title">Take it for a run.</h2>
+      <p>Install sbsh, start a named terminal, and try detaching before you attach again. Run each command in order, using the detach shortcut before discovery.</p>
+    </div>
+    <div class="start-console">
+      <div class="install-line">
+        <span class="install-prompt" aria-hidden="true">$</span>
+        <code id="quick-installer">curl -fsSL https://sbsh.io/install.sh | bash</code>
+        <button type="button" data-sbsh-copy="#quick-installer" data-install-location="quick_start" aria-label="Copy installation command" hidden>Copy</button>
+      </div>
+      <div class="start-sequence">
+        <pre><code id="quick-sequence">sbsh --terminal-name signal-yard
+# Press Ctrl-] twice to detach.
+sb get terminals
+sb attach signal-yard</code></pre>
+        <button type="button" data-sbsh-copy="#quick-sequence" aria-label="Copy terminal commands" hidden>Copy</button>
+      </div>
+    </div>
+    <div class="start-links">
+      <a class="landing-button primary-button" href="getting-started/" data-sbsh-docs="quick_start">Read the docs <span aria-hidden="true">→</span></a>
+      <a href="install/install-linux/">Installation instructions</a>
+      <a href="install/verify/">Release verification</a>
+      <a href="getting-started/#manual-installation">Manual installation</a>
+    </div>
+  </div>
+  <p class="landing-visually-hidden" data-copy-status role="status"></p>
+</section>
+  </div>
 
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="getting-started/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Getting Started
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
-        
-          
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installation
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_3">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Installation
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="install/prerequisites/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Prerequisites
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="install/install-linux/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installing sbsh on Linux
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="install/install-macos/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installing sbsh on macOS
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="install/install-windows/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Installing sbsh on Windows
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="install/verify/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Verifying Release Artifacts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
-        
-          
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Concepts
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Concepts
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/terminals/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Terminals
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/profiles/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Profiles
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/client/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Client
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/terminal-state/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Terminal State
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/multi-attach/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Multi-Attach
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/event-log/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Event Log
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="concepts/environment-isolation/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Environment Isolation
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
-        
-          
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Architecture
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="architecture/overview/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="architecture/process-model/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Process Model
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
-        
-          
-          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Guides
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Guides
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guides/profiles/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Terminal Profiles for sbsh
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guides/cicd/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI/CD Integration with sbsh
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guides/container/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Container Usage with sbsh
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="guides/comparison/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sbsh vs screen and tmux
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
-        
-          
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI Reference
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    CLI Reference
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="cli/commands/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CLI Commands Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="cli/sbsh/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sbsh Command
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="cli/sb/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sb Command
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Library Reference
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Library Reference
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="reference/library/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Go library reference
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-          
-        
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
-        
-          
-          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_9">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tutorials/create-your-first-profile/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Create Your First Profile
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tutorials/share-a-terminal/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Share a Terminal
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="tutorials/automate-terminal-workflows/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Automate Terminal Workflows
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="faq/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    FAQ
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-  </ul>
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  <div class="md-sidebar__inner">
-                    
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#why-sbsh" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why sbsh
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#key-features" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Key Features
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Key Features">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#declarative-profiles" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Declarative Profiles
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#persistent-terminals" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Persistent Terminals
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#multi-attach-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-Attach Support
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#clean-architecture" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Clean Architecture
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Start
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#philosophy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Philosophy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#community" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Community
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#status" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Status
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        License
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
-          
-          
-            <div class="md-content" data-md-component="content">
-              
-              <article class="md-content__inner md-typeset">
-                
-                  
-
-
-  
-  
-
-
-<h1 id="sbsh-terminal-as-code">sbsh: Terminal-as-Code<a class="headerlink" href="#sbsh-terminal-as-code" title="Permanent link">&para;</a></h1>
-<p><img alt="status: active" src="https://img.shields.io/badge/status-active-blue" />
-<img alt="state: beta" src="https://img.shields.io/badge/state-beta-orange" />
-<img alt="license: apache2" src="https://img.shields.io/badge/license-Apache%202.0-green" /></p>
-<p>sbsh brings <strong>Terminal-as-Code</strong> to your workflow: define terminal environments declaratively with YAML manifests that can be version-controlled, shared, and reused across your team. Each profile specifies environment variables, lifecycle hooks, startup commands, and visual prompts, ensuring consistent setups across local machines, jump hosts, and CI/CD pipelines.</p>
-<p><strong>Demo - Launch a Terraform production workspace: profile automatically configures environment, workspace, and shows red warning prompt</strong></p>
-<p><img alt="Demo - Launch a Terraform production workspace" src="assets/demo-terraform.gif" /></p>
-<h2 id="why-sbsh">Why sbsh<a class="headerlink" href="#why-sbsh" title="Permanent link">&para;</a></h2>
-<p><em>Terminal-as-Code</em> brings the discipline of Infrastructure-as-Code to interactive environments:</p>
-<ul>
-<li><strong>Reproducible setups</strong>: Profiles ensure identical environments across team members and CI/CD</li>
-<li><strong>Durable terminals</strong>: Survive crashes and network interruptions</li>
-<li><strong>Team collaboration</strong>: Share terminals with teammates for pair programming and collaborative debugging</li>
-<li><strong>Environment safety</strong>: Color-coded prompts and standardized configurations prevent mistakes</li>
-<li><strong>Automation ready</strong>: Programmatic API and structured logs enable integration with existing tooling</li>
-</ul>
-<h2 id="key-features">Key Features<a class="headerlink" href="#key-features" title="Permanent link">&para;</a></h2>
-<h3 id="declarative-profiles">Declarative Profiles<a class="headerlink" href="#declarative-profiles" title="Permanent link">&para;</a></h3>
-<p>Define terminal environments as YAML manifests that can be version-controlled and shared:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sbsh/v1beta1</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TerminalProfile</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">metadata</span><span class="p">:</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform-prd</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">spec</span><span class="p">:</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">shell</span><span class="p">:</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">env</span><span class="p">:</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">TF_VAR_environment</span><span class="p">:</span><span class="w"> </span><span class="s">"prd"</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">prompt</span><span class="p">:</span><span class="w"> </span><span class="s">'"\[\e[1;31m\]sbsh(terraform-prd)</span><span class="nv"> </span><span class="s">\[\e[1;32m\]\u@\h\[\e[0m\]:\w\$</span><span class="nv"> </span><span class="s">"'</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">stages</span><span class="p">:</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">onInit</span><span class="p">:</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform workspace use prd</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
-</code></pre></div>
-<h3 id="persistent-terminals">Persistent Terminals<a class="headerlink" href="#persistent-terminals" title="Permanent link">&para;</a></h3>
-<p>Terminals survive network drops, client restarts, and accidental disconnects. Reattach anytime with <code>sb attach &lt;name&gt;</code>.</p>
-<h3 id="multi-attach-support">Multi-Attach Support<a class="headerlink" href="#multi-attach-support" title="Permanent link">&para;</a></h3>
-<p>Multiple people can attach to the same terminal for pair programming and collaborative debugging. Built-in discovery makes terminals shareable across your team.</p>
-<h3 id="clean-architecture">Clean Architecture<a class="headerlink" href="#clean-architecture" title="Permanent link">&para;</a></h3>
-<p>sbsh separates the terminal from the client, making terminals as durable and manageable as background services. Terminals run independently and survive client crashes.</p>
-<h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<p>Get sbsh up and running in minutes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Install sbsh (auto-detects OS/arch, resolves the latest release)</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://sbsh.io/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Start your first terminal</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>sbsh
-</code></pre></div>
-<p>See the <a href="getting-started/">Getting Started</a> guide for detailed installation (including the air-gapped / pinned-release manual path) and setup instructions.</p>
-<h2 id="philosophy">Philosophy<a class="headerlink" href="#philosophy" title="Permanent link">&para;</a></h2>
-<p>sbsh follows the traditional Unix philosophy: build simple tools that do one thing well and compose naturally with others. It treats supervision not as orchestration or complexity, but as clarity, giving interactive work the same discipline that background services have enjoyed for decades.</p>
-<p>sbsh applies the same principles of Infrastructure-as-Code to interactive environments, turning terminals into reproducible, declarative, and shareable units of work.</p>
-<h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="getting-started/">Getting Started</a></strong> - Install and configure sbsh</li>
-<li><strong><a href="concepts/terminals/">Concepts</a></strong> - Understand terminals, profiles, and clients</li>
-<li><strong><a href="guides/profiles/">Guides</a></strong> - Comprehensive guides for profiles, configuration, CI/CD, and containers</li>
-<li><strong><a href="cli/commands/">CLI Reference</a></strong> - Complete command documentation</li>
-<li><strong><a href="tutorials/create-your-first-profile/">Tutorials</a></strong> - Step-by-step tutorials</li>
-</ul>
-<h2 id="community">Community<a class="headerlink" href="#community" title="Permanent link">&para;</a></h2>
-<p>Have questions, ideas, or recommendations? Join the <a href="https://discord.gg/4ZuyGfjdp6">sbsh Discord community</a> to connect with maintainers and other users.</p>
-<h2 id="status">Status<a class="headerlink" href="#status" title="Permanent link">&para;</a></h2>
-<p>sbsh is under active development, with a focus on correctness, portability, and clear abstractions before adding integrations.</p>
-<h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
-<p>Apache License 2.0</p>
-<p>© 2025 Emiliano Spinella (eminwux)</p>
-
-
-
-
-
-
-
-  
-    
-  
-  
-    
-  
-
-
-  <aside class="md-source-file">
-    
-      
-  <span class="md-source-file__fact">
-    <span class="md-icon" title="Last update">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
-    </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="August 31, 2026 17:32:33 UTC">August 31, 2026</span>
-  </span>
-
-    
-    
-      
-  <span class="md-source-file__fact">
-    <span class="md-icon" title="Created">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
-    </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 22, 2025 19:26:06 UTC">November 22, 2025</span>
-  </span>
-
-    
-    
-    
-  </aside>
-
-
-  
-
-
-
-
-                
-              </article>
-            </div>
-          
           
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
@@ -2182,51 +457,49 @@
         
       </main>
       
-        <footer class="md-footer">
-  
-  <div class="md-footer-meta md-typeset">
-    <div class="md-footer-meta__inner md-grid">
-      <div class="md-copyright">
-  
-  
-    Made with
-    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
-      Material for MkDocs
-    </a>
-  
-</div>
-      
-        
-<div class="md-social">
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://github.com/eminwux/sbsh" target="_blank" rel="noopener" title="github.com" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
-    </a>
-  
-    
-    
-    
-    
-      
-      
-    
-    <a href="https://discord.gg/4ZuyGfjdp6" target="_blank" rel="noopener" title="discord.gg" class="md-social__link">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
-    </a>
-  
-</div>
-      
+  <footer class="sbsh-landing landing-footer">
+    <div class="landing-width footer-grid">
+      <div>
+        <a class="landing-brand" href="." aria-label="sbsh home">
+          <img src="assets/images/sbsh-mark.svg" width="34" height="34" alt="">
+          <span>sbsh<span class="brand-cursor" aria-hidden="true">_</span></span>
+        </a>
+        <p>Terminal-as-Code for Unix.</p>
+      </div>
+      <nav aria-labelledby="footer-docs">
+        <h2 id="footer-docs">Documentation</h2>
+        <ul>
+          <li><a href="getting-started/">Getting Started</a></li>
+          <li><a href="install/prerequisites/">Installation</a></li>
+          <li><a href="concepts/terminals/">Concepts</a></li>
+          <li><a href="architecture/overview/">Architecture</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-reference">
+        <h2 id="footer-reference">Reference</h2>
+        <ul>
+          <li><a href="cli/commands/">CLI Reference</a></li>
+          <li><a href="reference/library/">Go Library Reference</a></li>
+          <li><a href="tutorials/create-your-first-profile/">Tutorials</a></li>
+          <li><a href="llms.txt">llms.txt</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          <li><a href="https://github.com/eminwux/sbsh">GitHub</a></li>
+          <li><a href="https://github.com/eminwux/sbsh/releases">Releases</a></li>
+          <li><a href="https://discord.gg/4ZuyGfjdp6">Discord</a></li>
+          <li><a href="https://github.com/eminwux/sbsh/blob/main/LICENSE">Apache 2.0 licence</a></li>
+        </ul>
+      </nav>
+      <div class="footer-credit">
+        <p>© 2025 Emiliano Spinella · <a href="https://eminwux.com" rel="author" data-sbsh-author="footer">eminwux.com</a></p>
+        <p>Also by the author <a href="https://kukeon.io/">Kukeon</a></p>
+      </div>
     </div>
-  </div>
-</footer>
-      
+  </footer>
+
     </div>
     <div class="md-dialog" data-md-component="dialog">
       <div class="md-dialog__inner md-typeset"></div>
@@ -2239,8 +512,13 @@
       <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight", "content.code.annotate", "content.code.copy"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
+  
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
+        <script src="assets/javascripts/install-analytics.js"></script>
+      
     
+  <script src="assets/javascripts/landing.js" defer></script>
+
   </body>
 </html>
