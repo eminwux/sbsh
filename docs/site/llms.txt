@@ -1,0 +1,25 @@
+# sbsh
+
+> sbsh is an open-source Terminal-as-Code tool for Linux, macOS and FreeBSD. Define a shell environment in a YAML TerminalProfile, then run it as an independent terminal process that local clients can detach from, reattach to, or share.
+
+A terminal can keep running after its client disconnects, while its host and terminal process stay up. Clients use a Unix-domain socket on the terminal host. Anyone with attach access can send input to the shared shell.
+
+## Getting started
+
+- [Getting Started](https://sbsh.io/getting-started/): Install sbsh and start, detach, discover and reattach to a terminal.
+- [Installation prerequisites](https://sbsh.io/install/prerequisites/): Platforms, permissions and runtime requirements.
+- [Release verification](https://sbsh.io/install/verify/): Verify release artifacts.
+
+## Concepts and workflows
+
+- [Profiles](https://sbsh.io/concepts/profiles/): TerminalProfile schema, storage and lifecycle hook semantics.
+- [Profiles guide](https://sbsh.io/guides/profiles/): Example environments for Terraform, Kubernetes, SSH and development.
+- [Multi-attach](https://sbsh.io/concepts/multi-attach/): Shared output, input handling and flow control.
+- [Process model](https://sbsh.io/architecture/process-model/): Independent terminal and client processes.
+- [Automation](https://sbsh.io/tutorials/automate-terminal-workflows/): Scriptable terminal workflows.
+
+## Reference
+
+- [CLI commands](https://sbsh.io/cli/commands/): Command reference for sbsh and sb.
+- [Go library reference](https://sbsh.io/reference/library/): Embedding and programmatic terminal control.
+- [Source code](https://github.com/eminwux/sbsh): Apache 2.0 repository, releases and examples.

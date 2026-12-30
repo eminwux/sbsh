@@ -10,6 +10,7 @@ on:
       - main
     paths:
       - "docs/site/**"
+      - "overrides/**"
       - "mkdocs.yml"
       - ".github/workflows/mkdocs.yaml"
   workflow_dispatch:
