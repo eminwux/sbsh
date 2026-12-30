@@ -1,7 +1,7 @@
 site_name: sbsh
 site_description: Terminal-as-Code for reproducible, persistent and shareable shell environments
 site_author: Emiliano Spinella (eminwux)
-site_url: https://sbsh.io
+site_url: https://sbsh.io/
 
 repo_name: eminwux/sbsh
 repo_url: https://github.com/eminwux/sbsh
@@ -119,3 +119,6 @@ plugins:
   - search
   - git-revision-date-localized:
       enable_creation_date: true
+
+hooks:
+  - overrides/hooks/agent_discovery.py

@@ -7,11 +7,15 @@ A terminal can keep running after its client disconnects, while its host and ter
 ## Getting started
 
 - [Getting Started](https://sbsh.io/getting-started/): Install sbsh and start, detach, discover and reattach to a terminal.
+- [Linux installation](https://sbsh.io/install/install-linux/): Install on Linux.
+- [macOS installation](https://sbsh.io/install/install-macos/): Install on macOS.
+- [Windows](https://sbsh.io/install/install-windows/): Platform limitations and alternatives.
 - [Installation prerequisites](https://sbsh.io/install/prerequisites/): Platforms, permissions and runtime requirements.
 - [Release verification](https://sbsh.io/install/verify/): Verify release artifacts.
 
 ## Concepts and workflows
 
+- [Terminals](https://sbsh.io/concepts/terminals/): Terminal lifecycle and attach/detach.
 - [Profiles](https://sbsh.io/concepts/profiles/): TerminalProfile schema, storage and lifecycle hook semantics.
 - [Profiles guide](https://sbsh.io/guides/profiles/): Example environments for Terraform, Kubernetes, SSH and development.
 - [Multi-attach](https://sbsh.io/concepts/multi-attach/): Shared output, input handling and flow control.
@@ -22,4 +26,7 @@ A terminal can keep running after its client disconnects, while its host and ter
 
 - [CLI commands](https://sbsh.io/cli/commands/): Command reference for sbsh and sb.
 - [Go library reference](https://sbsh.io/reference/library/): Embedding and programmatic terminal control.
-- [Source code](https://github.com/eminwux/sbsh): Apache 2.0 repository, releases and examples.
+- [Comparison with tmux and screen](https://sbsh.io/guides/comparison/): Differences and use cases.
+- [Source code and contributions](https://github.com/eminwux/sbsh): Repository, releases, examples and contribution information.
+- [Apache 2.0 license](https://github.com/eminwux/sbsh/blob/main/LICENSE): Project license.
+- [Full documentation export](https://sbsh.io/llms-full.txt): Generated from the public documentation.

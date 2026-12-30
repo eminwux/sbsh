@@ -11,6 +11,16 @@ on:
     paths:
       - "docs/site/**"
       - "overrides/**"
+      - "tests/test_discovery.py"
+      - "mkdocs.yml"
+      - ".github/workflows/mkdocs.yaml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "docs/site/**"
+      - "overrides/**"
+      - "tests/test_discovery.py"
       - "mkdocs.yml"
       - ".github/workflows/mkdocs.yaml"
   workflow_dispatch:
@@ -40,7 +50,11 @@ jobs:
       - run: pip install mkdocs-git-revision-date-localized-plugin
       # gh-deploy builds the site into build/ (site_dir in mkdocs.yml) and
       # pushes it to the gh-pages branch, which stays updated.
+      - run: mkdocs build
+      - name: Check documentation discovery
+        run: python -m unittest discover -s tests -p test_discovery.py
       - run: mkdocs gh-deploy --force
+        if: github.event_name != 'pull_request'
       - name: Check the built site carries the custom domain
         run: test -s build/CNAME
       # Upload the Pages artifact here rather than in deploy_mkdocs: a
@@ -48,10 +62,12 @@ jobs:
       # of uploading a second "github-pages" artifact, which deploy-pages
       # rejects.
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: build/
   deploy_mkdocs:
+    if: github.event_name != 'pull_request'
     needs: build_mkdocs
     environment:
       name: github-pages
