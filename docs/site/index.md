@@ -86,7 +86,7 @@ To detach, press ^] twice
   </div>
 </section>
 
-<div class="landing-light">
+<div class="landing-content">
   <section class="landing-width landing-section intro-section" id="how-it-works" aria-labelledby="what-is-sbsh">
     <div class="section-intro">
       <p class="landing-label"><span class="label-line"></span> How it works</p>
