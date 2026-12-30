@@ -12,6 +12,7 @@ site_dir: build
 
 theme:
   name: material
+  custom_dir: overrides
   palette:
     - scheme: default
       primary: blue
@@ -36,6 +37,9 @@ theme:
     - content.code.copy
   icon:
     repo: fontawesome/brands/github
+
+extra_javascript:
+  - assets/javascripts/install-analytics.js
 
 markdown_extensions:
   - pymdownx.highlight:

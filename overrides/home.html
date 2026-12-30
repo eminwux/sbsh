@@ -1,0 +1,94 @@
+{% extends "main.html" %}
+
+{% block htmltitle %}
+  <title>{{ page.meta.title | e }}</title>
+{% endblock %}
+
+{% block fonts %}{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  <meta name="theme-color" content="#11191b">
+{% endblock %}
+
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'assets/stylesheets/landing.css' | url }}">
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="{{ 'assets/javascripts/landing.js' | url }}" defer></script>
+{% endblock %}
+
+{# Material expects a header element when its scripts initialize. #}
+{% block header %}
+  <div data-md-component="header" hidden></div>
+{% endblock %}
+
+{% block tabs %}{% endblock %}
+{% block site_nav %}{% endblock %}
+
+{% block container %}
+  <div class="sbsh-landing md-content no-copy" data-md-component="content">
+    <a class="landing-skip" href="#landing-title">Skip to content</a>
+    <header class="landing-header">
+      <div class="landing-width">
+        <a class="landing-brand" href="{{ '.' | url }}" aria-label="sbsh home">
+          <img src="{{ 'assets/images/sbsh-mark.svg' | url }}" width="34" height="34" alt="">
+          <span>sbsh<span class="brand-cursor" aria-hidden="true">_</span></span>
+        </a>
+        <nav aria-label="Site">
+          <a href="#how-it-works">How it works</a>
+          <a href="{{ 'getting-started/' | url }}">Docs <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
+    </header>
+    {{ page.content }}
+  </div>
+{% endblock %}
+
+{% block footer %}
+  <footer class="sbsh-landing landing-footer">
+    <div class="landing-width footer-grid">
+      <div>
+        <a class="landing-brand" href="{{ '.' | url }}" aria-label="sbsh home">
+          <img src="{{ 'assets/images/sbsh-mark.svg' | url }}" width="34" height="34" alt="">
+          <span>sbsh<span class="brand-cursor" aria-hidden="true">_</span></span>
+        </a>
+        <p>Terminal-as-Code for Unix.</p>
+      </div>
+      <nav aria-labelledby="footer-docs">
+        <h2 id="footer-docs">Documentation</h2>
+        <ul>
+          <li><a href="{{ 'getting-started/' | url }}">Getting Started</a></li>
+          <li><a href="{{ 'install/prerequisites/' | url }}">Installation</a></li>
+          <li><a href="{{ 'concepts/terminals/' | url }}">Concepts</a></li>
+          <li><a href="{{ 'architecture/overview/' | url }}">Architecture</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-reference">
+        <h2 id="footer-reference">Reference</h2>
+        <ul>
+          <li><a href="{{ 'cli/commands/' | url }}">CLI Reference</a></li>
+          <li><a href="{{ 'reference/library/' | url }}">Go Library Reference</a></li>
+          <li><a href="{{ 'tutorials/create-your-first-profile/' | url }}">Tutorials</a></li>
+          <li><a href="{{ 'llms.txt' | url }}">llms.txt</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          <li><a href="{{ config.repo_url }}">GitHub</a></li>
+          <li><a href="{{ config.repo_url }}/releases">Releases</a></li>
+          <li><a href="https://discord.gg/4ZuyGfjdp6">Discord</a></li>
+          <li><a href="{{ config.repo_url }}/blob/main/LICENSE">Apache 2.0 licence</a></li>
+        </ul>
+      </nav>
+      <div class="footer-credit">
+        <p>© 2025 Emiliano Spinella · <a href="https://eminwux.com" rel="author" data-sbsh-author="footer">eminwux.com</a></p>
+        <p>Also by the author <a href="https://kukeon.io/">Kukeon</a></p>
+      </div>
+    </div>
+  </footer>
+{% endblock %}

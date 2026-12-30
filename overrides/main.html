@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% if page and page.meta and page.meta.template == "home.html" %}
+    {% set image = config.site_url ~ "assets/images/sbsh-social.png" %}
+    {% set image_alt = "The terminal keeps running. A railway signal diagram shows a live sbsh terminal and two client connections." %}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config.site_name }}">
+    <meta property="og:title" content="{{ page.meta.title | e }}">
+    <meta property="og:description" content="{{ page.meta.description | e }}">
+    <meta property="og:url" content="{{ page.canonical_url }}">
+    <meta property="og:image" content="{{ image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{{ image_alt }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ page.meta.title | e }}">
+    <meta name="twitter:description" content="{{ page.meta.description | e }}">
+    <meta name="twitter:image" content="{{ image }}">
+    <meta name="twitter:image:alt" content="{{ image_alt }}">
+    <script type="application/ld+json">
+      {{ {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": config.site_name,
+        "description": page.meta.description,
+        "url": page.canonical_url,
+        "codeRepository": config.repo_url,
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "programmingLanguage": "Go",
+        "runtimePlatform": ["Linux", "macOS", "FreeBSD"],
+        "author": {"@type": "Person", "name": "Emiliano Spinella", "alternateName": "eminwux", "url": "https://eminwux.com"}
+      } | tojson(indent=2) }}
+    </script>
+  {% endif %}
+{% endblock %}

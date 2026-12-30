@@ -17,7 +17,7 @@ curl -fsSL https://sbsh.io/install.sh | bash
 Override defaults via env vars: `SBSH_VERSION=vX.Y.Z` (pin a tag), `SBSH_INSTALL_PREFIX=/path/bin` (default `/usr/local/bin`), `SBSH_REPO=owner/repo` (forks), `SBSH_SKIP_CHECKSUM=1`. Pass `--check` to run prerequisite checks only (`curl -fsSL https://sbsh.io/install.sh | bash -s -- --check`), or `--help` for usage.
 
 <details>
-<summary>Or install manually (air-gapped / pinned release)</summary>
+<summary id="manual-installation">Or install manually (air-gapped / pinned release)</summary>
 
 ```bash
 # Set your platform (defaults shown)
